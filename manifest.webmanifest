@@ -1,7 +1,7 @@
 {
   "name": "Cricket fléchettes",
   "short_name": "Cricket",
-  "description": "Comptage de points de fléchettes au Cricket, records et tournoi perso.",
+  "description": "Comptage de points de fléchettes : Cricket, 301, Bull, tournoi perso.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",

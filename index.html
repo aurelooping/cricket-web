@@ -223,6 +223,7 @@ table.t.rank tr.top1 td:nth-child(2){font-weight:700}
 <script>
 {
 const STANDALONE = true;
+const WEB_BUILD = '24/12/2026';
 // ===== Moteur Cricket (rejeu d'événements) =====
 const SECT = [20, 19, 18, 17, 16, 15, 25];
 const SLABEL = ['20', '19', '18', '17', '16', '15', 'Bull'];
@@ -462,13 +463,25 @@ const VARL = { standard: 'Standard', cutthroat: 'Cut-throat', noscore: 'Sans poi
 const app = document.getElementById('app');
 const INSTALL = typeof STANDALONE !== 'undefined' && STANDALONE;
 const NATIVE = typeof window.AndroidApp !== 'undefined';
-const appVersion = () => { try { return NATIVE && window.AndroidApp.version ? window.AndroidApp.version() || 'web' : 'web'; } catch (e) { return 'web'; } };
+const appVersion = () => { try { if (NATIVE && window.AndroidApp.version) return window.AndroidApp.version() || 'Android'; } catch (e) {} return typeof WEB_BUILD !== 'undefined' ? 'web du ' + WEB_BUILD : 'web'; };
 let installEvt = null;
 const isInstalled = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
 if (INSTALL) {
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (V.name === 'home') render(); });
   window.addEventListener('appinstalled', () => { installEvt = null; if (V.name === 'home') render(); });
-  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  if ('serviceWorker' in navigator) {
+    // Mise à jour automatique : quand une nouvelle version est publiée sur cricket-web, le téléphone la
+    // télécharge en arrière-plan à l'ouverture (avec réseau) puis recharge l'appli (sauf en pleine partie).
+    const hadController = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return;
+      if (V.name === 'game') toast('Nouvelle version installée : elle s’affichera à la prochaine ouverture');
+      else location.reload();
+    });
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {}));
+  }
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
 }
 function installCard() {
