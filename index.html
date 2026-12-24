@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111317">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Cricket fléchettes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Cricket">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* VOICE: un tableau de bar, net et lisible à 2 m
+   IDEA: l'ardoise de cricket du pub, devenue clavier sous le pouce
+   PICTURE: le tableau de marques et le clavier de secteurs, plein écran
+   COLOUR and TYPE: nuit #111317, orange craie #F5A524, bleu #4CC2FF ; Space Grotesk + Inter
+   LAYOUT: une colonne mobile 480 px max, le jeu tient dans un écran sans défilement */
+:root{color-scheme:dark;--bg:#111317;--s1:#1A1D22;--s0:#15171B;--line:#2A2F36;--line2:#3A404A;--ink:#F3F4F6;--ink2:#D7DBE1;--mut:#A3AAB5;--dim:#626A76;--acc:#F5A524;--ok:#3DDC84;--pc:#F5A524}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#0B0C0F;color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scr{padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:18px;min-height:100dvh}
+.top{display:flex;align-items:center;gap:6px;min-height:44px}
+.top .t{flex:1}
+.ib{width:44px;height:44px;flex:none;border:0;background:transparent;display:grid;place-items:center;color:var(--mut);border-radius:12px;padding:0}
+.ib svg{width:22px;height:22px}
+h1{font:700 26px/1.1 'Space Grotesk',sans-serif;margin:0;text-wrap:balance}
+h2{font:700 22px/1.15 'Space Grotesk',sans-serif;margin:0}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin-bottom:8px}
+.mut{color:var(--mut)}.sm{font-size:13px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px}
+.pad16{padding:14px 16px}
+.btn{min-height:56px;border-radius:16px;border:1.5px solid var(--line2);background:var(--s1);color:var(--ink);font:600 17px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;text-decoration:none;width:100%}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#111317;font-weight:700}
+.btn.ghost{border-color:transparent;background:transparent;min-height:44px;font-weight:500;color:var(--ink2)}
+.btn.danger{border-color:#7A2E3A;color:#FF8A9B}
+.btn:disabled{opacity:.4;cursor:default}
+.btn svg{width:20px;height:20px;flex:none}
+.seg{display:grid;gap:4px;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:4px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--ink2);font:500 15px Inter,sans-serif;padding:0 6px}
+.seg button.on{background:#2E333B;color:var(--ink);font-weight:600}
+.seg.acc button.on{background:var(--acc);color:#111317;font-weight:700}
+.list{display:flex;flex-direction:column}
+.list>*+*{border-top:1px solid var(--line)}
+.card.list{overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;background:transparent;border:0;width:100%;text-align:left;color:var(--ink)}
+.row .grow{flex:1}
+.row small{display:block;font-size:13px;color:var(--mut)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.num{font:700 15px 'Space Grotesk',sans-serif;color:var(--mut);width:16px;flex:none;text-align:center}
+.inp{min-height:48px;border-radius:12px;border:1.5px solid var(--line2);background:var(--s0);color:var(--ink);font:16px Inter,sans-serif;padding:0 14px;flex:1;width:100%}
+textarea.inp{min-height:110px;padding:10px 14px;font-size:13px}
+.sw{width:50px;height:30px;border-radius:999px;background:#3A404A;border:0;position:relative;flex:none;padding:0}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#A3AAB5;transition:left .15s}
+.sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true]::after{left:23px;background:#111317}
+.big{font:700 40px/1.05 'Space Grotesk',sans-serif}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px 8px;text-align:center}
+.stat b{display:block;font:700 26px 'Space Grotesk',sans-serif}
+.stat span{font-size:12px;color:var(--mut)}
+.chal{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--s1);border:1px solid var(--line);border-radius:14px;width:100%;text-align:left;color:var(--ink)}
+.chal:disabled{opacity:.45}
+.ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ico svg{width:22px;height:22px}
+.chev{width:18px;height:18px;color:#6B7280;flex:none}
+.pills{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.pill{min-height:40px;border-radius:999px;border:1px solid var(--line2);background:transparent;padding:0 14px;font-size:14px;color:var(--ink2);white-space:nowrap;flex:none}
+.pill.on{background:var(--acc);border-color:var(--acc);color:#111317;font-weight:700}
+.badges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.badge{min-height:64px;border-radius:12px;border:1.5px dashed var(--line2);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--mut);padding:4px;font-size:11px;line-height:1.2}
+.badge b{font:700 15px 'Space Grotesk',sans-serif}
+.badge.on{border:1.5px solid var(--acc);background:rgba(245,165,36,.14);color:var(--ink2)}
+.tag{font-size:11px;font-weight:700;color:#111317;background:var(--acc);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.empty{padding:22px 16px;text-align:center;color:var(--mut);font-size:15px}
+.spark{width:100%;height:60px;display:block}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:8px 0}
+.trophy{width:84px;height:84px;border-radius:50%;background:rgba(245,165,36,.16);border:2px solid var(--acc);display:grid;place-items:center;margin-bottom:6px}
+.sync{font-size:12px;color:var(--mut);text-align:center}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th{font-weight:600;color:var(--mut);font-size:12px;text-align:right;padding:8px 6px}
+table.t td{padding:10px 6px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+table.t th:first-child,table.t td:first-child{text-align:left;white-space:normal}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pchip{min-height:44px;border-radius:999px;border:1px solid var(--line2);background:var(--s1);padding:0 14px 0 12px;display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--ink)}
+.pchip.add{border-style:dashed;color:var(--ink2);background:transparent}
+.swatches{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.swc{aspect-ratio:1;border-radius:50%;border:0;background:var(--sc);position:relative;padding:0;min-height:44px;margin:4px}
+.swc.on{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--sc)}
+.swc.on::after{content:'';position:absolute;left:50%;top:46%;width:22%;height:40%;border:solid #111317;border-width:0 3px 3px 0;transform:translate(-50%,-50%) rotate(45deg)}
+.swc i{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2.5px solid var(--sc)}
+.bboard{padding:2px 0}
+.brow{flex:1 1 0;min-height:26px;max-height:46px;display:grid;grid-template-columns:76px 1fr 70px;align-items:center;padding:0 14px;border-top:1px solid var(--line);font-size:14px}
+.brow:first-child{border-top:0}
+.brow.on{background:rgba(61,220,132,.10);font-weight:600}
+.brow.fut{color:var(--dim)}
+.brow .bt{color:var(--mut)}.brow.on .bt{color:var(--ink)}
+.brow .bp{text-align:right;font:600 15px 'Space Grotesk',sans-serif}
+.bds{display:flex;gap:10px;justify-content:center}
+.bd{width:16px;height:16px;border-radius:50%;display:inline-block;border:2px solid #4A515C}
+.bd.e{border-style:dashed;border-color:#3A404A}
+.bd.m{border-color:#6B7280;background:transparent}
+.bd.b{border-color:#3DDC84;background:#3DDC84}
+.bd.c{border-color:#FF5A5F;background:#FF5A5F;box-shadow:0 0 0 3px rgba(255,90,95,.25)}
+.bpad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
+.bk{height:clamp(84px,13dvh,118px);border-radius:16px;border:1.5px solid var(--line2);background:var(--s1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.bk b{font:700 32px/1 'Space Grotesk',sans-serif}.bk span{font-size:13px;font-weight:600}
+.bk.miss{background:var(--s0);color:var(--mut);font-size:18px;font-weight:500}
+.bk.g{border:2px solid #3DDC84;background:rgba(61,220,132,.12)}.bk.g span{color:#3DDC84}
+.bk.r{border:2px solid #FF5A5F;background:rgba(255,90,95,.12)}.bk.r span{color:#FF8A8D}
+.bk:active{transform:scale(.97)}
+.btn.vlock{white-space:nowrap;background:#3DDC84;border-color:#3DDC84;color:#0E1A12;font-weight:700;position:relative;overflow:hidden;cursor:default;animation:pop .25s ease-out}
+.btn.vlock::after{content:'';position:absolute;left:0;bottom:0;height:5px;background:#0E1A12;opacity:.35;animation:cd var(--d) linear forwards}
+@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.btn.vlock{animation:none}}
+.xpanel{padding:10px 14px 6px;gap:6px;justify-content:space-between}
+.xtop{text-align:center;display:flex;flex-direction:column;align-items:center;gap:0}
+.xbig{font:700 clamp(54px,17vw,76px)/1 'Space Grotesk',sans-serif;letter-spacing:-.01em}
+.xturn{font-size:15px;color:var(--ink2)}.xturn b{font:700 18px 'Space Grotesk',sans-serif}
+.xhist{display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:4px;min-height:0;overflow:hidden}
+.xrow{display:grid;grid-template-columns:12px minmax(0,1.1fr) minmax(0,1.6fr) 44px 44px;gap:8px;align-items:center;font-size:13px;min-height:24px}
+.xrow.xh{color:var(--mut);font-size:11px;font-weight:600;min-height:18px}
+.xrow .xn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink2)}
+.xrow .xd{color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xrow .xp,.xrow .xl{text-align:right;font:600 14px 'Space Grotesk',sans-serif}
+.xrow .xp.bust{color:#FF6B6B;font-size:12px}
+.xrow .xl{color:var(--mut)}
+.xpad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;flex:none}
+.xpad4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:none}
+.k.xk{height:clamp(44px,6.4dvh,58px);border-radius:12px;gap:0}
+.k.xk .n{font-size:clamp(19px,5.6vw,23px)}
+.k.xk .lv{top:2px;font-size:9px}
+.k.mod{font:600 15px Inter,sans-serif;color:var(--ink2);background:var(--s0)}
+.k.mod.on{border:2px solid var(--pc);background:color-mix(in srgb,var(--pc) 22%,transparent);color:var(--ink)}
+.chip.bust{border-color:#FF6B6B;color:#FF8A8A}
+.pcard.out{opacity:.45}
+.outtag{font-size:11px;font-weight:700;color:#FF8A9B;border:1px solid #7A2E3A;border-radius:999px;padding:1px 7px}
+table.t.rank td.rk,table.t.rank th:first-child{width:38px;text-align:left;font:700 15px 'Space Grotesk',sans-serif;color:var(--mut);padding-right:0}
+table.t.rank td.rk1{color:#F5A524}table.t.rank td.rk2{color:#D7DBE1}table.t.rank td.rk3{color:#D9925A}
+table.t.rank tr.top1 td{background:rgba(245,165,36,.10)}
+table.t.rank th:nth-child(2),table.t.rank td:nth-child(2){text-align:left;white-space:normal}
+table.t.rank tr.top1 td:nth-child(2){font-weight:700}
+.evo{width:100%;height:200px}
+.evo svg{display:block}
+.evoline{stroke-dasharray:1;stroke-dashoffset:1;animation:evodraw 1.8s ease-out forwards}
+.evodot{opacity:0;animation:evofade .3s ease-out forwards}
+@keyframes evodraw{to{stroke-dashoffset:0}}
+@keyframes evofade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.evoline{animation:none;stroke-dasharray:none;stroke-dashoffset:0}.evodot{animation:none;opacity:1}}
+.evoleg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--ink2)}
+.evoleg span{display:inline-flex;align-items:center;gap:6px}
+.evoleg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.evoleg b{font-family:'Space Grotesk',sans-serif}
+/* ===== Jeu ===== */
+.game{height:100dvh;display:flex;flex-direction:column;gap:9px;padding:calc(6px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+.gtop{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.gtop .c{text-align:center;line-height:1.25}
+.gtop .c b{font:700 21px/1.15 'Space Grotesk',sans-serif;display:block;letter-spacing:.01em}
+.gtop .c span{font-size:12px;color:var(--mut)}
+.cards{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none}
+.pcard{flex:1 0 130px;border:1px solid var(--line);background:var(--s1);border-radius:16px;padding:9px 13px}
+.pcard.on{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);padding:8px 12px}
+.pcard .nm{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden}
+.pcard .nm span{overflow:hidden;text-overflow:ellipsis}
+.pcard .sc{font:700 clamp(30px,9vw,40px)/1.1 'Space Grotesk',sans-serif}
+.pcard .mp{font-size:12px;color:var(--mut);display:flex;justify-content:space-between;gap:6px}
+.legs{display:flex;gap:3px;align-items:center}.legs i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--c)}.legs i.f{background:var(--c)}
+.board{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;background:var(--s1);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.br{flex:1 1 0;min-height:26px;max-height:52px;display:grid;align-items:center;border-top:1px solid var(--line)}
+.br:first-child{border-top:0}
+.br.hd{flex:0 0 24px;min-height:24px;font-size:11px;font-weight:600;color:var(--mut);background:var(--s0);text-align:center}
+.br.dead{background:var(--s0);color:var(--dim)}
+.br.dead .sec{text-decoration:line-through}
+.sec{text-align:center;font:600 clamp(16px,4.6vw,21px) 'Space Grotesk',sans-serif}
+.sec.sc{color:var(--pc);font-weight:700}
+.mk{display:flex;justify-content:center;align-items:center;height:100%}
+.mk svg{width:26px;height:26px;max-height:85%}
+.mk.gh{opacity:.45}
+.chips{display:flex;gap:8px;flex:none}
+.chip{flex:1;height:40px;border-radius:999px;border:1px solid var(--line2);background:var(--s1);font:600 15px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;white-space:nowrap}
+.chip i{font-style:normal;color:var(--mut);font-size:13px}
+.chip.e{border:1.5px dashed var(--line2);background:transparent;color:var(--mut);font-size:13px;font-weight:400}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:none}
+.k{height:clamp(60px,9.6dvh,82px);border-radius:14px;border:1.5px solid var(--line2);background:var(--s1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;padding:0;color:var(--ink)}
+.k .n{font:600 clamp(23px,7vw,28px)/1 'Space Grotesk',sans-serif}
+.k .n.b{font-size:clamp(19px,5.6vw,23px)}
+.k .sub{font-size:12px;font-weight:700;line-height:1}
+.k.score{border:2px solid var(--pc);background:color-mix(in srgb,var(--pc) 14%,transparent)}
+.k.score .sub{color:var(--pc)}
+.k.dead{border-style:dashed;background:transparent;color:var(--dim)}
+.k.dead .sub{font-weight:500;font-size:11px}
+.k.done{border-color:#24382D;background:#142019;color:#8FD6AC}
+.k.miss{background:var(--s0);border-color:var(--line);color:var(--mut)}
+.k.miss .n{font:500 17px Inter,sans-serif}
+.k.down{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 10%,var(--s1))}
+.k .g{position:absolute;left:0;bottom:0;height:5px;width:calc(var(--g,0) * 100%);background:var(--pc)}
+.k .lv{position:absolute;top:5px;left:0;right:0;font-size:10.5px;font-weight:700;color:var(--pc);letter-spacing:.04em}
+.pips{display:flex;gap:6px}
+.pips i{width:8px;height:8px;border-radius:50%;border:1.5px solid #6B7280}
+.pips i.f{background:var(--ink);border-color:var(--ink)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none}
+.acts .btn{min-height:58px;height:58px}
+.btn.count{position:relative;overflow:hidden}
+.btn.count::after{content:'';position:absolute;left:0;bottom:0;height:5px;background:#111317;opacity:.45;animation:cd var(--d) linear forwards}
+@keyframes cd{from{width:100%}to{width:0}}
+.hint{font-size:12px;color:var(--mut);text-align:center;margin-top:-3px}
+.ov{position:fixed;inset:0;background:rgba(5,6,8,.66);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+.panel{width:100%;max-width:480px;background:var(--s1);border-top:1px solid var(--line2);border-radius:24px 24px 0 0;padding:24px 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none}.sw::after{transition:none}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#2E333B;color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9;max-width:90vw}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const STANDALONE = true;
+// ===== Moteur Cricket (rejeu d'événements) =====
+const SECT = [20, 19, 18, 17, 16, 15, 25];
+const SLABEL = ['20', '19', '18', '17', '16', '15', 'Bull'];
+const TEN_CLOSE = 100; // Cricket 10 tours : bonus par secteur fermé
+
+function replay(g, opt) {
+  opt = opt || {};
+  if (g.mode === 'x01') return replayX01(g, opt);
+  const n = g.players.length;
+  const solo = g.mode === 'chrono' || g.mode === 'ten' || g.mode === 'bull';
+  const variant = solo ? (g.mode === 'ten' ? 'ten' : g.mode === 'bull' ? 'bull' : 'noscore') : g.variant;
+  const legsToWin = solo ? 1 : (g.legsToWin || 1);
+  const limit = g.mode === 'ten' || g.mode === 'bull' ? 10 : (g.roundLimit || 0);
+  const st = {
+    n, variant, legsToWin, limit, legIdx: 0, legs: [], legWins: Array(n).fill(0),
+    marks: null, scores: null, first: 0, cur: 0, round: 1, turn: [],
+    legOver: false, legWinner: null, finished: false, winner: null, byLimit: false,
+    stats: Array.from({ length: n }, () => ({ darts: 0, marks: 0, turns: 0, best: 0, t5: 0, t7: 0, t9: 0, closedAt: null })),
+    elim: Array(n).fill(false), elimRule: g.variant === 'cutthroat' && !!g.elim && n > 2,
+    log: [], totalDarts: 0, events: 0, bull: { hits: 0, centers: 0 }
+  };
+  const newLeg = () => {
+    st.marks = Array.from({ length: n }, () => [0, 0, 0, 0, 0, 0, 0]);
+    st.scores = Array(n).fill(0);
+    st.first = st.legIdx % n; st.cur = st.first; st.round = 1; st.turn = [];
+    st.legOver = false; st.legWinner = null; st.byLimit = false;
+    st.elim = Array(n).fill(false);
+  };
+  newLeg();
+  const closed = (p, i) => st.marks[p][i] >= 3;
+  const allClosed = p => st.marks[p].every(x => x >= 3);
+  const openOpp = (p, i) => { const r = []; for (let q = 0; q < n; q++) if (q !== p && !closed(q, i)) r.push(q); return r; };
+  const closedMarks = p => st.marks[p].reduce((a, x) => a + Math.min(3, x), 0);
+  // Règle maison du Cut-throat : dès qu'un joueur a tout fermé, son score ne bouge plus.
+  // Tout joueur qui a déjà plus de points que lui ne peut plus gagner : il est éliminé et ne joue plus.
+  // S'il ne reste qu'un joueur en course, il gagne.
+  const updateElim = () => {
+    if (!st.elimRule || st.legOver) return null;
+    let ref = Infinity;
+    for (let q = 0; q < n; q++) if (allClosed(q)) ref = Math.min(ref, st.scores[q]);
+    if (ref === Infinity) return null;
+    for (let q = 0; q < n; q++) if (st.scores[q] > ref) st.elim[q] = true;
+    const left = [...Array(n).keys()].filter(q => !st.elim[q]);
+    return left.length === 1 ? left[0] : null;
+  };
+
+  const endLeg = (w, byLimit) => {
+    st.legOver = true; st.legWinner = w; st.byLimit = !!byLimit;
+    if (w != null) st.legWins[w]++;
+    st.legs.push({ winner: w, marks: st.marks.map(r => r.slice()), scores: st.scores.slice(), rounds: st.round, byLimit: !!byLimit });
+    if (solo || (w != null && st.legWins[w] >= legsToWin)) { st.finished = true; st.winner = solo ? 0 : w; }
+  };
+  const logTurn = (pad) => {
+    const p = st.cur, s = st.stats[p];
+    const mk = st.turn.reduce((a, d) => a + d.eff, 0);
+    const pts = st.turn.reduce((a, d) => a + d.pts, 0);
+    if (pad) { const add = 3 - st.turn.length; s.darts += add; st.totalDarts += (p === 0 ? add : 0); }
+    s.turns++; s.best = Math.max(s.best, mk);
+    if (mk >= 5) s.t5++; if (mk >= 7) s.t7++; if (mk >= 9) s.t9++;
+    st.log.push({ leg: st.legIdx, round: st.round, p, darts: st.turn.map(d => ({ s: d.s, m: d.m })), marks: mk, pts, sc: st.scores.slice(), cm: st.marks.map((_, q) => closedMarks(q)) });
+  };
+  const limitWinner = () => {
+    let best = null;
+    for (let q = 0; q < n; q++) {
+      if (best == null) { best = q; continue; }
+      const a = st.scores[q], b = st.scores[best], ca = closedMarks(q), cb = closedMarks(best);
+      if (variant === 'standard' && (a > b || (a === b && ca > cb))) best = q;
+      else if (variant === 'cutthroat' && (a < b || (a === b && ca > cb))) best = q;
+      else if ((variant === 'noscore') && ca > cb) best = q;
+    }
+    return best;
+  };
+  const evs = g.events || [];
+  for (let k = 0; k < evs.length; k++) {
+    if (opt.maxDarts != null && st.totalDarts >= opt.maxDarts) break;
+    const e = evs[k];
+    st.events = k + 1;
+    if (e.t === 'd') {
+      if (st.legOver || st.finished || st.turn.length >= 3) continue;
+      const p = st.cur, i = SECT.indexOf(e.s);
+      let eff = 0, pts = 0, closedNow = false;
+      if (variant === 'bull') {
+        // Entraînement Bull : seul le Bull compte (25 = 1 marque, centre 50 = 2 marques)
+        const m = e.s === 25 ? Math.min(2, e.m) : 0;
+        eff = m; pts = 25 * m; st.scores[p] += pts;
+        if (m) { st.bull.hits++; if (m === 2) st.bull.centers++; }
+        st.turn.push({ s: e.s, m, eff, pts, closedNow: false, k });
+        st.stats[p].darts++; st.stats[p].marks += eff; st.totalDarts++;
+        continue;
+      }
+      if (i >= 0) {
+        const val = e.s;
+        for (let x = 0; x < e.m; x++) {
+          if (st.marks[p][i] < 3) {
+            st.marks[p][i]++; eff++;
+            if (st.marks[p][i] === 3) { closedNow = true; if (variant === 'ten') { st.scores[p] += TEN_CLOSE; pts += TEN_CLOSE; } }
+            continue;
+          }
+          if (variant === 'ten') { eff++; pts += val; st.scores[p] += val; continue; }
+          if (variant === 'noscore') continue;
+          const opp = openOpp(p, i);
+          if (!opp.length) continue;
+          eff++; pts += val;
+          if (variant === 'standard') st.scores[p] += val;
+          else opp.forEach(q => { st.scores[q] += val; });
+        }
+      }
+      st.turn.push({ s: e.s, m: i >= 0 ? e.m : 0, eff, pts, closedNow, k });
+      st.stats[p].darts++; st.stats[p].marks += eff;
+      if (p === 0) st.totalDarts++;
+      if (allClosed(p) && st.stats[p].closedAt == null) st.stats[p].closedAt = st.stats[p].darts;
+      // victoire ?
+      let w = null;
+      if (opt.noWin) { /* match virtuel (fantôme) : on compte, sans fin de partie */ }
+      else if (variant === 'noscore') { if (allClosed(p)) w = p; }
+      else if (variant !== 'ten') {
+        const order = [p].concat([...Array(n).keys()].filter(q => q !== p));
+        for (const q of order) {
+          if (!allClosed(q)) continue;
+          const others = st.scores.filter((_, j) => j !== q);
+          if (!others.length) { w = q; break; }
+          if (variant === 'standard' && st.scores[q] >= Math.max(...others)) { w = q; break; }
+          if (variant === 'cutthroat' && st.scores[q] <= Math.min(...others)) { w = q; break; }
+        }
+      }
+      if (w == null && !opt.noWin) w = updateElim();
+      if (w != null) { logTurn(false); endLeg(w, false); }
+    } else if (e.t === 'e') {
+      if (st.legOver || st.finished) continue;
+      logTurn(true);
+      st.turn = [];
+      // joueur suivant (les joueurs éliminés sont sautés)
+      for (let step = 0; step < n; step++) {
+        st.cur = (st.cur + 1) % n;
+        if (st.cur === st.first) {
+          st.round++;
+          if (st.limit && st.round > st.limit) { st.round = st.limit; endLeg(variant === 'ten' || variant === 'bull' ? 0 : limitWinner(), true); break; }
+        }
+        if (!st.elim[st.cur]) break;
+      }
+    } else if (e.t === 'n') {
+      if (!st.legOver || st.finished) continue;
+      st.legIdx++; newLeg();
+    }
+  }
+  st.closedMarks = closedMarks;
+  return st;
+}
+
+// ===== 301 (et autres x01) =====
+// Chaque joueur part de 301 et soustrait ses points. Il faut tomber pile à 0.
+// Sortie double : la dernière fléchette doit être un double (ou le centre). Dépassement = « bust » :
+// le score revient à celui du début de la volée et la volée s'arrête.
+function replayX01(g, opt) {
+  const n = g.players.length, start = g.start || 301, dbl = g.out === 'double', legsToWin = g.legsToWin || 1;
+  const st = {
+    n, variant: 'x01', start, dbl, legsToWin, limit: 0, legIdx: 0, legs: [], legWins: Array(n).fill(0),
+    scores: null, marks: null, first: 0, cur: 0, round: 1, turn: [], turnStart: start, bust: false,
+    legOver: false, legWinner: null, finished: false, winner: null, byLimit: false,
+    stats: Array.from({ length: n }, () => ({ darts: 0, marks: 0, pts: 0, turns: 0, best: 0, t100: 0, t140: 0, t180: 0, hiOut: 0, rounds: 0, legDarts: 0 })),
+    log: [], totalDarts: 0, events: 0, bull: { hits: 0, centers: 0 }, closedMarks: () => 0
+  };
+  const newLeg = () => {
+    st.scores = Array(n).fill(start); st.first = st.legIdx % n; st.cur = st.first; st.round = 1;
+    st.turn = []; st.bust = false; st.legOver = false; st.legWinner = null; st.turnStart = start;
+    st.stats.forEach(s => { s.legDarts = 0; });
+  };
+  newLeg();
+  const logTurn = pad => {
+    const p = st.cur, s = st.stats[p];
+    const pts = st.bust ? 0 : st.turn.reduce((a, d) => a + d.pts, 0);
+    if (pad) { const add = 3 - st.turn.length; s.darts += add; s.legDarts += add; if (p === 0) st.totalDarts += add; }
+    s.turns++; s.pts += pts; s.best = Math.max(s.best, pts);
+    if (pts >= 100) s.t100++; if (pts >= 140) s.t140++; if (pts === 180) s.t180++;
+    st.log.push({ leg: st.legIdx, round: st.round, p, darts: st.turn.map(d => ({ s: d.s, m: d.m })), marks: 0, pts, bust: st.bust, left: st.scores[p], sc: st.scores.slice() });
+  };
+  const endLeg = w => {
+    st.legOver = true; st.legWinner = w; st.legWins[w]++;
+    st.legs.push({ winner: w, scores: st.scores.slice(), rounds: st.round, darts: st.stats[w].legDarts });
+    if (st.legWins[w] >= legsToWin) { st.finished = true; st.winner = w; }
+  };
+  const evs = g.events || [];
+  for (let k = 0; k < evs.length; k++) {
+    if (opt.maxDarts != null && st.totalDarts >= opt.maxDarts) break;
+    const e = evs[k];
+    st.events = k + 1;
+    if (e.t === 'd') {
+      if (st.legOver || st.finished || st.turn.length >= 3 || st.bust) continue;
+      const p = st.cur;
+      const m = !e.s ? 0 : e.s === 25 ? Math.min(2, e.m) : Math.min(3, e.m);
+      const val = e.s ? e.s * m : 0;
+      if (!st.turn.length) st.turnStart = st.scores[p];
+      const left = st.scores[p] - val;
+      const bust = left < 0 || (dbl && (left === 1 || (left === 0 && m !== 2)));
+      st.turn.push({ s: e.s, m, pts: bust ? 0 : val, eff: 0, k, bust });
+      st.stats[p].darts++; st.stats[p].legDarts++; if (p === 0) st.totalDarts++;
+      if (bust) { st.bust = true; st.scores[p] = st.turnStart; }
+      else {
+        st.scores[p] = left;
+        if (left === 0) {
+          const s = st.stats[p]; s.hiOut = Math.max(s.hiOut, st.turnStart); s.rounds = st.round;
+          logTurn(false); endLeg(p);
+        }
+      }
+    } else if (e.t === 'e') {
+      if (st.legOver || st.finished) continue;
+      if (!st.turn.length) st.turnStart = st.scores[st.cur];
+      logTurn(true);
+      st.turn = []; st.bust = false;
+      st.cur = (st.cur + 1) % n;
+      if (st.cur === st.first) st.round++;
+    } else if (e.t === 'n') {
+      if (!st.legOver || st.finished) continue;
+      st.legIdx++; newLeg();
+    }
+  }
+  return st;
+}
+
+function dartLabel(d, long) {
+  if (!d.s || d.m === 0) return 'Raté';
+  const b = d.s === 25 ? 'Bull' : String(d.s);
+  if (d.m === 1) return b;
+  if (long) return (d.m === 2 ? 'Double ' : 'Triple ') + b;
+  return (d.m === 2 ? 'D' : 'T') + b;
+}
+
+// ===== Données =====
+const COLORS = ['#F5A524', '#4CC2FF', '#3DDC84', '#FF6B8B', '#B18CFF', '#FF8F3D', '#2DD4BF', '#E5E7EB', '#FACC15', '#F472B6', '#60A5FA', '#A3E635'];
+const CNAMES = ['Orange', 'Bleu ciel', 'Vert', 'Rose', 'Violet', 'Mandarine', 'Turquoise', 'Blanc', 'Jaune', 'Fuchsia', 'Bleu', 'Citron vert'];
+const LS = 'cricket-flechettes-v1';
+const T_DOUBLE = 300, T_TRIPLE = 800; // ms d'appui pour passer en double puis en triple
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fr1 = x => (Math.round(x * 10) / 10).toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const VARL = { standard: 'Standard', cutthroat: 'Cut-throat', noscore: 'Sans points' };
+const app = document.getElementById('app');
+const INSTALL = typeof STANDALONE !== 'undefined' && STANDALONE;
+const NATIVE = typeof window.AndroidApp !== 'undefined';
+const appVersion = () => { try { return NATIVE && window.AndroidApp.version ? window.AndroidApp.version() || 'web' : 'web'; } catch (e) { return 'web'; } };
+let installEvt = null;
+const isInstalled = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+if (INSTALL) {
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (V.name === 'home') render(); });
+  window.addEventListener('appinstalled', () => { installEvt = null; if (V.name === 'home') render(); });
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+}
+function installCard() {
+  if (isInstalled()) return '';
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return `<div class="card pad16" style="display:flex;flex-direction:column;gap:10px"><b>Installer l’appli sur ce téléphone</b>
+    ${installEvt ? `<span class="mut sm">Elle s’ouvrira comme une appli, même sans connexion.</span><button class="btn pri" data-act="install">Installer</button>`
+    : ios ? `<span class="mut sm">Dans Safari : bouton Partager, puis « Sur l’écran d’accueil ».</span>`
+    : `<span class="mut sm">Menu du navigateur (⋮), puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».</span>`}</div>`;
+}
+
+function defaults() {
+  return { v: 1, players: [], games: {}, deleted: [], current: null, updatedAt: 0,
+    settings: { autoValidate: true, delay: 1500, vibrate: true, sound: true, wake: true, last: null } };
+}
+const encEv = evs => evs.map(e => e.t === 'd' ? e.s + 'x' + e.m : e.t).join(',');
+const decEv = s => s ? s.split(',').map(x => x === 'e' || x === 'n' ? { t: x } : { t: 'd', s: +x.split('x')[0], m: +x.split('x')[1] }) : [];
+function fixGame(g) { if (g && typeof g.events === 'string') { g.events = decEv(g.events); delete g.enc; } return g; }
+function fixPlayers() {
+  const used = new Set();
+  S.players.forEach(p => { if (!p.color || !COLORS.includes(p.color)) { p.color = COLORS.find(c => !used.has(c)) || COLORS[0]; } used.add(p.color); });
+}
+function load() {
+  try {
+    const r = JSON.parse(localStorage.getItem(LS));
+    if (r && r.v === 1) { const d = defaults(); const o = Object.assign(d, r, { settings: Object.assign(d.settings, r.settings || {}) }); Object.values(o.games).forEach(fixGame); return o; }
+  } catch (e) {}
+  return defaults();
+}
+let S = load();
+fixPlayers();
+let saveWarned = false;
+function saveLocal() {
+  try {
+    const games = {};
+    for (const k in S.games) games[k] = Object.assign({}, S.games[k], { events: encEv(S.games[k].events) });
+    localStorage.setItem(LS, JSON.stringify(Object.assign({}, S, { games })));
+  } catch (e) { if (!saveWarned) { saveWarned = true; setTimeout(() => toast('Mémoire du téléphone pleine : exporte puis supprime d’anciennes parties'), 50); } }
+}
+function gameColors(g) {
+  const used = new Set();
+  return g.players.map(id => {
+    let c = P(id).color;
+    if (!c || used.has(c)) c = COLORS.find(x => !used.has(x) && !g.players.some(o => P(o).color === x)) || COLORS.find(x => !used.has(x)) || '#E5E7EB';
+    used.add(c); return c;
+  });
+}
+function nextColor() { const used = new Set(S.players.filter(p => !p.archived).map(p => p.color)); return COLORS.find(c => !used.has(c)) || COLORS[S.players.length % COLORS.length]; }
+
+// ===== Sauvegarde en ligne (espace privé de l'utilisateur) =====
+let db = null, uid = null, sync = 'local', flushT = null, flushing = false;
+const dirty = new Set();
+function setSync(s) { sync = s; const el = document.getElementById('sync'); if (el) el.textContent = syncText(); }
+function syncText() {
+  return { local: INSTALL || NATIVE ? 'Données enregistrées sur ce téléphone · fonctionne sans connexion' : 'Données enregistrées sur cet appareil', loading: 'Synchronisation…', ok: 'Sauvegardé en ligne · synchronisé entre tes appareils',
+    wait: 'Hors ligne · sauvegarde en attente', err: 'Sauvegarde en ligne indisponible · données gardées sur cet appareil', full: 'Espace de sauvegarde plein : supprime d’anciennes parties' }[sync] || '';
+}
+function persist(soon) { saveLocal(); if (!db) return; clearTimeout(flushT); flushT = setTimeout(flush, soon ? 50 : 1200); }
+function touchProfile() { S.updatedAt = Date.now(); dirty.add('profile'); persist(); }
+function touchGame(g, soon) { g.updated = Date.now(); dirty.add('g-' + g.id); persist(soon); }
+async function flush() {
+  if (flushing || !db) return;
+  flushing = true;
+  try {
+    while (dirty.size) {
+      const id = dirty.values().next().value; dirty.delete(id);
+      const ref = db.collection('data/users/' + uid).doc(id);
+      try {
+        if (id === 'profile') await ref.set({ players: S.players, settings: S.settings, current: S.current, deleted: S.deleted.slice(-300), updatedAt: S.updatedAt });
+        else { const g = S.games[id.slice(2)]; if (g) await ref.set(JSON.parse(JSON.stringify(g))); else await ref.delete(); }
+        setSync('ok');
+      } catch (e) {
+        const c = e && e.code;
+        if (c === 'quota_exceeded') { setSync('full'); }
+        else if (c === 'revoked' || c === 'not_granted' || c === 'capability_disabled' || c === 'capability_removed') { db = null; setSync('err'); break; }
+        else { dirty.add(id); setSync('wait'); clearTimeout(flushT); flushT = setTimeout(flush, 8000); break; }
+      }
+    }
+  } finally { flushing = false; }
+}
+async function initSync() {
+  try {
+    if (!window.claude || !window.claude.use) return;
+    const u = await window.claude.use('user'); const d = await window.claude.use('db');
+    if (!u || !d) return;
+    const id = await u.id(); if (!id) return;
+    db = d; uid = id; setSync('loading');
+    const snap = await Promise.race([db.collection('data/users/' + uid).get(), new Promise((_, rej) => setTimeout(() => rej({ code: 'timeout' }), 10000))]);
+    const seen = new Set();
+    let changed = false;
+    for (const doc of snap.docs) {
+      const x = doc.data(); if (!x) continue;
+      const data = JSON.parse(JSON.stringify(x));
+      seen.add(doc.id);
+      if (doc.id === 'profile') {
+        (data.deleted || []).forEach(gid => { if (!S.deleted.includes(gid)) { S.deleted.push(gid); if (S.games[gid]) { delete S.games[gid]; changed = true; } } });
+        if ((data.updatedAt || 0) > S.updatedAt) {
+          const ids = new Set((data.players || []).map(p => p.id));
+          S.players = (data.players || []).concat(S.players.filter(p => !ids.has(p.id))); fixPlayers();
+          S.settings = Object.assign(S.settings, data.settings || {});
+          if (data.current !== undefined) S.current = data.current;
+          S.updatedAt = data.updatedAt; changed = true;
+        } else if (S.updatedAt > (data.updatedAt || 0)) dirty.add('profile');
+      } else if (doc.id.startsWith('g-')) {
+        const gid = doc.id.slice(2);
+        if (S.deleted.includes(gid)) { dirty.add(doc.id); continue; }
+        const l = S.games[gid];
+        if (!l || (data.updated || 0) > (l.updated || 0)) { S.games[gid] = data; changed = true; }
+        else if ((l.updated || 0) > (data.updated || 0)) dirty.add(doc.id);
+      }
+    }
+    Object.keys(S.games).forEach(gid => { if (!seen.has('g-' + gid)) dirty.add('g-' + gid); });
+    if (!seen.has('profile')) dirty.add('profile');
+    saveLocal(); setSync('ok');
+    if (changed && V.name !== 'game') render();
+    flush();
+  } catch (e) { if (!db) return; setSync(e && e.code === 'timeout' ? 'wait' : 'err'); if (e && e.code === 'timeout') { clearTimeout(flushT); flushT = setTimeout(flush, 8000); } }
+}
+
+// ===== Outils =====
+const P = id => S.players.find(p => p.id === id) || { id, name: 'Joueur supprimé', color: '#A3AAB5' };
+const cache = new Map();
+function R(g) {
+  const key = g.events.length + ':' + (g.updated || 0);
+  const c = cache.get(g.id);
+  if (c && c.key === key) return c.st;
+  const st = replay(g); cache.set(g.id, { key, st }); return st;
+}
+const mpr = (st, i) => { const s = st.stats[i]; return s.darts ? s.marks / s.darts * 3 : 0; };
+const done = () => Object.values(S.games).filter(g => g.status === 'done');
+const modeLabel = g => g.mode === 'x01' ? (g.start || 301) + (g.players.length === 1 ? ' solo' : '') + (g.out === 'double' ? ' · sortie double' : '') : g.mode === 'bull' ? 'Entraînement Bull' : g.mode === 'chrono' ? (g.ghostOf ? 'Chrono · fantôme' : 'Cricket chrono') : g.mode === 'ten' ? 'Cricket 10 tours' : 'Cricket ' + VARL[g.variant].toLowerCase();
+const dateFr = t => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+const dateLong = t => new Date(t).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+function result(g) {
+  const st = R(g);
+  if (g.status !== 'done') return 'En cours · tour ' + st.round;
+  if (g.mode === 'chrono') return st.totalDarts + ' fléchettes · ' + st.stats[0].turns + ' tours';
+  if (g.mode === 'x01' && g.players.length === 1) return st.stats[0].darts + ' fléchettes · ' + st.stats[0].rounds + ' tours';
+  if (g.mode === 'ten') return st.scores[0] + ' pts · ' + tenClosed(st) + '/7 fermés';
+  if (g.mode === 'bull') return st.scores[0] + ' pts au Bull · ' + bullPct(st) + ' %';
+  const w = st.winner == null ? 'Égalité' : P(g.players[st.winner]).name;
+  return w + (st.legsToWin > 1 ? ' · ' + st.legWins.join('–') : '');
+}
+function chronoList(pid) { return done().filter(g => g.mode === 'chrono' && g.players[0] === pid).map(g => ({ g, v: R(g).totalDarts, r: R(g).stats[0].turns, m: mpr(R(g), 0), b: R(g).stats[0].best })).sort((a, b) => a.v - b.v || a.r - b.r || a.g.created - b.g.created); }
+// 301 solo, sortie simple : le défi du Tournoi perso
+function x01List(pid) { return done().filter(g => g.mode === 'x01' && g.players.length === 1 && g.players[0] === pid && (g.start || 301) === 301 && g.out !== 'double').map(g => { const st = R(g); return { g, v: st.stats[0].darts, r: st.stats[0].rounds, a: x01avg(st, 0), vb: st.stats[0].best }; }).sort((a, b) => a.v - b.v || a.r - b.r || a.g.created - b.g.created); }
+const x01avg = (st, i) => { const s = st.stats[i]; let pts = s.pts; if (st.cur === i && !st.bust && !st.legOver) pts += st.turn.reduce((t, d) => t + d.pts, 0); return s.darts ? pts / s.darts * 3 : 0; };
+const perfLine = x => [x.r != null ? x.r + ' tours' : '', x.m != null ? 'MPR ' + fr1(x.m) : '', x.b != null ? 'meilleur tour ' + x.b + ' marque' + (x.b > 1 ? 's' : '') : '', x.a != null ? 'moyenne ' + fr1(x.a) + ' / volée' : '', x.vb != null ? 'meilleure volée ' + x.vb + ' pts' : ''].filter(Boolean).join(' · ');
+// Stats globales du 301 solo d'un joueur : meilleure moyenne et meilleure volée, toutes parties confondues
+function x01Best(pid) { const l = x01List(pid); return { n: l.length, a: l.reduce((m, x) => Math.max(m, x.a), 0), vb: l.reduce((m, x) => Math.max(m, x.vb), 0) }; }
+const bullPct = st => st.stats[0].darts ? Math.round(st.bull.hits / st.stats[0].darts * 100) : 0;
+function bullList(pid) { return done().filter(g => g.mode === 'bull' && g.players[0] === pid).map(g => ({ g, v: R(g).scores[0], pct: bullPct(R(g)) })).sort((a, b) => b.v - a.v || a.g.created - b.g.created); }
+const tenClosed = st => st.marks[0].filter(x => x >= 3).length;
+const tenPts = st => st.scores[0] - TEN_CLOSE * tenClosed(st);
+function tenList(pid) { return done().filter(g => g.mode === 'ten' && g.players[0] === pid).map(g => ({ g, v: R(g).scores[0], mk: tenClosed(R(g)) })).sort((a, b) => b.v - a.v || a.g.created - b.g.created); }
+function pstats(pid) {
+  const gs = done().filter(g => g.players.includes(pid)).sort((a, b) => a.created - b.created);
+  let bestMpr = 0, bestMprG = null, bestTurn = 0, t9 = 0, t7 = 0, darts = 0, marks = 0, wins = 0, played = 0, streak = 0, bestStreak = 0;
+  for (const g of gs) {
+    const st = R(g), i = g.players.indexOf(pid), s = st.stats[i];
+    if (g.mode === 'bull' || g.mode === 'x01') continue;
+    darts += s.darts; marks += s.marks; t9 += s.t9; t7 += s.t7; bestTurn = Math.max(bestTurn, s.best);
+    if (s.darts >= 9 && g.mode !== 'ten') { const m = mpr(st, i); if (m > bestMpr) { bestMpr = m; bestMprG = g; } }
+    if (g.mode === 'free' && g.players.length > 1) { played++; if (st.winner === i) { wins++; streak++; bestStreak = Math.max(bestStreak, streak); } else streak = 0; }
+  }
+  return { gs, bestMpr, bestMprG, bestTurn, t9, t7, avg: darts ? marks / darts * 3 : 0, wins, played, bestStreak };
+}
+function h2h(a, b) {
+  let wa = 0, wb = 0;
+  done().forEach(g => { if (g.mode !== 'free' || g.players.length !== 2 || !g.players.includes(a) || !g.players.includes(b)) return; const st = R(g); if (st.winner == null) return; if (g.players[st.winner] === a) wa++; else wb++; });
+  return [wa, wb];
+}
+function weekly(pid) {
+  const now = new Date(); const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  const W = 8, acc = Array.from({ length: W }, () => [0, 0]);
+  done().forEach(g => {
+    const i = g.players.indexOf(pid); if (i < 0 || g.mode === 'bull' || g.mode === 'x01') return;
+    const w = Math.floor((monday - new Date(g.created)) / 6048e5) + 1;
+    const idx = W - 1 - (g.created >= +monday ? 0 : w);
+    if (idx < 0 || idx >= W) return;
+    const s = R(g).stats[i]; acc[idx][0] += s.marks; acc[idx][1] += s.darts;
+  });
+  return acc.map(([m, d]) => d ? m / d * 3 : null);
+}
+function badges(pid) {
+  const ps = pstats(pid), c = chronoList(pid)[0], t = tenList(pid)[0];
+  const bc = c ? c.v : Infinity, bt = t ? t.v : 0, bb = bullList(pid)[0], bbv = bb ? bb.v : 0, bx = x01List(pid)[0], bxv = bx ? bx.v : Infinity;
+  return [['2,0', 'MPR', ps.bestMpr >= 2], ['2,5', 'MPR', ps.bestMpr >= 2.5], ['3,0', 'MPR', ps.bestMpr >= 3], ['3,5', 'MPR', ps.bestMpr >= 3.5], ['9', 'marques en 1 tour', ps.t9 > 0],
+    ['< 30', 'fléchettes chrono', bc < 30], ['< 24', 'fléchettes chrono', bc < 24], ['< 20', 'fléchettes chrono', bc < 20], ['300', 'pts en 10 tours', bt >= 300], ['700', 'pts en 10 tours', bt >= 700], ['250', 'pts au Bull', bbv >= 250], ['500', 'pts au Bull', bbv >= 500], ['< 40', 'fléchettes au 301', bxv < 40], ['< 25', 'fléchettes au 301', bxv < 25]];
+}
+
+// ===== Retours (vibration, son, écran allumé) =====
+const buzz = p => {
+  if (!S.settings.vibrate) return;
+  try { if (NATIVE) window.AndroidApp.vibrate(JSON.stringify(Array.isArray(p) ? p : [p])); else if (navigator.vibrate) navigator.vibrate(p); } catch (e) {}
+};
+let actx = null;
+function beep(f, d, v) {
+  if (!S.settings.sound) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f; o.type = 'triangle'; g.gain.value = v || 0.06;
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  } catch (e) {}
+}
+let wake = null;
+async function keepAwake(on) {
+  if (NATIVE) { try { window.AndroidApp.keepAwake(!!(on && S.settings.wake)); } catch (e) {} return; }
+  try {
+    if (on && S.settings.wake && !wake && navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); }
+    if (!on && wake) { await wake.release(); wake = null; }
+  } catch (e) { wake = null; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && V.name === 'game') keepAwake(true); });
+function toast(msg) {
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
+}
+
+// ===== Icônes =====
+const I = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
+  undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>',
+  redo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg>',
+  chev: '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="#F5A524" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg>',
+  bars: '<svg viewBox="0 0 24 24" fill="none" stroke="#4CC2FF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>',
+  x01: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16" text-anchor="middle" font-size="10.5" font-weight="700" font-family="sans-serif" fill="#B28CFF">301</text></svg>',
+  bull: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="#3DDC84"/><circle cx="12" cy="12" r="3.5" fill="#FF5A5F" stroke="#FF5A5F"/></svg>',
+  ghost: '<svg viewBox="0 0 24 24" fill="none" stroke="#D7DBE1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V10a7 7 0 0114 0v11l-2.5-2-2.3 2-2.2-2-2.2 2-2.3-2z"/><path d="M9.5 10h.01M14.5 10h.01"/></svg>',
+  duel: '<svg viewBox="0 0 24 24" fill="none" stroke="#3DDC84" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M3 20c0-3 2.5-5 5-5s5 2 5 5M11 20c0-3 2.5-5 5-5s5 2 5 5"/></svg>',
+  trophy: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#F5A524" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4"/></svg>',
+  check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3DDC84" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>'
+};
+function markSvg(n) {
+  if (!n) return '';
+  const a = n >= 3 ? 7.5 : 5, b = n >= 3 ? 16.5 : 19;
+  let s = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">';
+  s += `<line x1="${a}" y1="${b}" x2="${b}" y2="${a}"/>`;
+  if (n >= 2) s += `<line x1="${a}" y1="${a}" x2="${b}" y2="${b}"/>`;
+  if (n >= 3) s += '<circle cx="12" cy="12" r="10"/>';
+  return s + '</svg>';
+}
+const markTxt = n => ['aucune marque', '1 marque', '2 marques', 'fermé'][Math.min(3, n)];
+
+// ===== Navigation =====
+let V = { name: 'home' };
+let redo = [];
+function go(name, p) { V = Object.assign({ name }, p || {}); render(); window.scrollTo(0, 0); }
+function render() {
+  clearHold();
+  const f = VIEWS[V.name] || VIEWS.home;
+  CHARTS = {};
+  app.innerHTML = f();
+  if (Object.keys(CHARTS).length) drawCharts();
+  keepAwake(V.name === 'game');
+  const sy = document.getElementById('sync'); if (sy) sy.textContent = syncText();
+}
+
+// ===== Accueil =====
+function vHome() {
+  const g = S.current && S.games[S.current];
+  const live = g && g.status === 'live' && g.events.length ? g : null;
+  const last = S.settings.last && S.settings.last.players.every(id => S.players.some(p => p.id === id)) ? S.settings.last : null;
+  const n = done().length;
+  return `<div class="scr">
+    <div class="top"><div class="t"><h1>Cricket</h1><div class="mut sm">Comptage pour fléchettes liège</div></div>
+      <button class="ib" data-act="go" data-v="settings" aria-label="Réglages">${I.gear}</button></div>
+    ${live ? `<button class="chal" data-act="resume" style="border:2px solid var(--acc)"><span class="ico" style="background:rgba(245,165,36,.14)">${I.clock}</span>
+      <span class="grow" style="flex:1"><b style="display:block">Reprendre la partie</b><span class="mut sm">${esc(modeLabel(live))} · ${esc(live.players.map(id => P(id).name).join(', '))} · tour ${R(live).round}</span></span>${I.chev}</button>` : ''}
+    <button class="btn pri" data-act="go" data-v="config" style="min-height:64px;font-size:19px">Nouvelle partie</button>
+    ${last ? `<button class="btn" data-act="replay">Rejouer : ${esc(last.players.map(id => P(id).name).join(' – '))}</button>` : ''}
+    <div class="grid3">
+      <button class="btn" data-act="go" data-v="tourney" style="min-height:72px;font-size:15px;padding:0 6px">Tournoi perso</button>
+      <button class="btn" data-act="go" data-v="players" style="min-height:72px;font-size:15px;padding:0 6px">Joueurs</button>
+      <button class="btn" data-act="go" data-v="history" style="min-height:72px;font-size:15px;padding:0 6px">Historique</button>
+    </div>
+    ${INSTALL ? installCard() : ''}
+    ${n ? `<div class="mut sm" style="text-align:center">${n} partie${n > 1 ? 's' : ''} terminée${n > 1 ? 's' : ''}</div>` : `<div class="card pad16 mut sm">Crée tes profils dans « Joueurs » (nom et couleur). Pendant le jeu : une touche = une fléchette en simple, garde le doigt appuyé pour un double puis un triple.</div>`}
+    <div style="flex:1"></div>
+    <div class="sync" id="sync"></div>
+  </div>`;
+}
+
+// ===== Configuration =====
+function cfgInit(p) {
+  const last = S.settings.last || {};
+  const valid = (last.players || []).filter(id => S.players.some(x => x.id === id && !x.archived));
+  return Object.assign({ sel: valid, game: last.game || 'cricket', out: last.out || 'simple', variant: last.variant || 'standard', elim: last.elim !== false, legsToWin: last.legsToWin || 1, roundLimit: last.roundLimit || 0, adding: S.players.length === 0 }, p || {});
+}
+const dotH = (c, sz) => `<span class="dot" style="background:${c};width:${sz || 12}px;height:${sz || 12}px"></span>`;
+function vConfig() {
+  const c = V.cfg || (V.cfg = cfgInit());
+  c.sel = c.sel.filter(id => S.players.some(p => p.id === id && !p.archived));
+  const free = S.players.filter(p => !p.archived && !c.sel.includes(p.id));
+  const selRows = c.sel.map((id, k) => { const p = P(id); return `<div class="row" style="padding-right:4px">
+      <span class="num">${k + 1}</span>${dotH(p.color)}<span class="grow" style="font-weight:600">${esc(p.name)}</span>
+      ${k > 0 ? `<button class="ib" data-act="upP" data-id="${esc(id)}" aria-label="Faire jouer ${esc(p.name)} plus tôt">${I.up}</button>` : ''}
+      <button class="ib" data-act="toggleP" data-id="${esc(id)}" aria-label="Retirer ${esc(p.name)} de la partie">${I.close}</button></div>`; }).join('');
+  const segs = (key, opts) => opts.map(([v, l]) => `<button type="button" class="${c[key] === v ? 'on' : ''}" data-act="cfg" data-k="${key}" data-val="${v}" aria-pressed="${c[key] === v}">${l}</button>`).join('');
+  return `<div class="scr">
+    <div class="top"><button class="ib" data-act="go" data-v="home" aria-label="Retour">${I.back}</button><h1 class="t">Nouvelle partie</h1></div>
+    <div><div class="seg acc" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button class="on" aria-pressed="true">Partie libre</button><button data-act="go" data-v="tourney">Tournoi perso</button></div></div>
+    <div><div class="lbl">Joueurs de la partie · ordre de passage</div>
+      <div class="card list">${selRows || '<div class="empty" style="padding:16px">Touche les profils ci-dessous pour les ajouter</div>'}</div>
+      ${c.sel.length > 1 ? `<button class="btn ghost" data-act="shuffle" style="margin-top:4px">Tirer l’ordre au sort</button>` : ''}
+    </div>
+    <div><div style="display:flex;justify-content:space-between;align-items:center"><div class="lbl" style="margin:0">Profils</div><button class="btn ghost" data-act="go" data-v="players" style="width:auto;min-height:40px;font-size:14px;padding:0 4px;color:var(--acc)">Gérer les profils</button></div>
+      <div class="pchips">${free.map(p => `<button class="pchip" data-act="toggleP" data-id="${esc(p.id)}">${dotH(p.color, 10)}<span>${esc(p.name)}</span></button>`).join('')}
+        ${c.adding ? '' : `<button class="pchip add" data-act="adding"><span style="width:16px;height:16px;display:inline-flex">${I.plus}</span>Nouveau</button>`}</div>
+      ${c.adding ? `<form class="row card" data-form="addP" style="margin-top:8px;padding:8px"><input class="inp" name="n" placeholder="Nom du nouveau joueur" maxlength="24" aria-label="Nom du nouveau joueur" autocomplete="off"><button class="btn pri" type="submit" style="width:auto;min-height:48px">Ajouter</button></form>` : ''}
+      ${!free.length && !c.adding && S.players.length ? '<div class="mut sm" style="margin-top:6px">Tous les profils sont dans la partie.</div>' : ''}
+    </div>
+    <div><div class="lbl">Jeu</div><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${segs('game', [['cricket', 'Cricket'], ['x01', '301']])}</div></div>
+    ${c.game === 'x01' ? `<div><div class="lbl">Sortie</div><div class="seg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${segs('out', [['simple', 'Simple'], ['double', 'Double']])}</div>
+      <div class="mut sm" style="margin-top:6px">${c.out === 'double' ? 'Il faut finir pile à 0 sur un double (ou le centre du Bull).' : 'Il faut finir pile à 0, avec n’importe quelle fléchette.'} Si tu dépasses, la volée est annulée.</div></div>` : `
+    <div><div class="lbl">Variante</div><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))">${segs('variant', [['standard', 'Standard'], ['cutthroat', 'Cut-throat'], ['noscore', 'Sans points']])}</div>
+      <div class="mut sm" style="margin-top:6px">${{ standard: 'Le premier qui ferme tout avec le meilleur score gagne.', cutthroat: 'Tes points vont aux adversaires : le plus petit score gagne.', noscore: 'Pas de points : le premier qui ferme les 7 secteurs gagne.' }[c.variant]}</div></div>`}
+    <div><div class="lbl">Legs gagnants</div><div class="seg" style="grid-template-columns:repeat(4,minmax(0,1fr))">${segs('legsToWin', [[1, '1'], [2, '2 sur 3'], [3, '3 sur 5'], [4, '4 sur 7']])}</div></div>
+    <div class="card list">
+      <div class="row"><span class="grow">Validation auto<small>après 3 fléchettes</small></span><button class="sw" role="switch" aria-checked="${S.settings.autoValidate}" aria-label="Validation automatique" data-act="set" data-k="autoValidate"></button></div>
+      ${c.game !== 'x01' && c.variant === 'cutthroat' ? `<div class="row"><span class="grow">Éliminer les joueurs perdus<small>Dès qu’un joueur a tout fermé, ceux qui ont plus de points que lui ne peuvent plus gagner : ils sont sortis et leurs tours sautés (à partir de 3 joueurs)</small></span><button class="sw" role="switch" aria-checked="${c.elim}" aria-label="Éliminer les joueurs qui ne peuvent plus gagner" data-act="elimSw"></button></div>` : ''}
+      ${c.game === 'x01' ? '' : `<div class="row"><span class="grow">Limite de 20 tours</span><button class="sw" role="switch" aria-checked="${c.roundLimit === 20}" aria-label="Limite de 20 tours" data-act="limit"></button></div>`}
+    </div>
+    <button class="btn pri" data-act="launch" ${c.sel.length ? '' : 'disabled'} style="min-height:60px;font-size:18px;margin-top:auto">${c.sel.length ? 'Lancer la partie' : 'Choisis au moins un joueur'}</button>
+  </div>`;
+}
+
+// ===== Profils joueurs =====
+function profileLine(pid) {
+  const st = pstats(pid), n = st.gs.length;
+  if (!n) return 'Aucune partie';
+  return n + ' partie' + (n > 1 ? 's' : '') + (st.avg ? ' · MPR ' + fr1(st.avg) : '') + (st.played ? ' · ' + st.wins + ' victoire' + (st.wins > 1 ? 's' : '') : '');
+}
+function vPlayers() {
+  const act = S.players.filter(p => !p.archived), arc = S.players.filter(p => p.archived);
+  const row = p => `<button class="row" data-act="go" data-v="profile" data-id="${esc(p.id)}">${dotH(p.color, 14)}<span class="grow"><b style="font-weight:600">${esc(p.name)}</b><small>${esc(profileLine(p.id))}</small></span>${I.chev}</button>`;
+  return `<div class="scr">
+    <div class="top"><button class="ib" data-act="go" data-v="home" aria-label="Retour">${I.back}</button><h1 class="t">Joueurs</h1></div>
+    <button class="btn pri" data-act="go" data-v="profile" data-id="new">${I.plus}Nouveau profil</button>
+    ${act.length ? `<div class="card list">${act.map(row).join('')}</div>` : '<div class="card empty">Aucun profil pour l’instant</div>'}
+    ${arc.length ? `<div><div class="lbl">Profils masqués · leurs statistiques sont conservées</div><div class="card list">${arc.map(row).join('')}</div></div>` : ''}
+    <div class="mut sm">Les statistiques et records d’un joueur restent enregistrés même s’il ne joue pas les parties suivantes.</div>
+  </div>`;
+}
+function vProfile() {
+  const isNew = V.id === 'new';
+  const p = isNew ? null : S.players.find(x => x.id === V.id);
+  if (!isNew && !p) return vPlayers();
+  if (!V.draft) V.draft = { name: p ? p.name : '', color: p ? p.color : nextColor() };
+  const d = V.draft;
+  const sw = COLORS.map((c, i) => {
+    const owner = S.players.find(x => !x.archived && x.color === c && (!p || x.id !== p.id));
+    return `<button type="button" class="swc ${d.color === c ? 'on' : ''}" style="--sc:${c}" data-act="pickColor" data-c="${c}" aria-pressed="${d.color === c}" aria-label="${CNAMES[i]}${owner ? ', déjà prise par ' + esc(owner.name) : ''}">${owner ? '<i></i>' : ''}</button>`;
+  }).join('');
+  let stats = '';
+  if (p) {
+    const st = pstats(p.id), ch = chronoList(p.id)[0], te = tenList(p.id)[0];
+    stats = `<div><div class="lbl">Statistiques</div>
+      <div class="grid3"><div class="stat"><b>${st.gs.length}</b><span>parties</span></div><div class="stat"><b>${st.played ? st.wins + '/' + st.played : '–'}</b><span>victoires</span></div><div class="stat"><b>${st.avg ? fr1(st.avg) : '–'}</b><span>MPR moyen</span></div></div>
+      <div class="grid3" style="margin-top:8px"><div class="stat"><b>${st.bestMpr ? fr1(st.bestMpr) : '–'}</b><span>meilleur MPR</span></div><div class="stat"><b>${ch ? ch.v : '–'}</b><span>chrono</span></div><div class="stat"><b>${te ? te.v : '–'}</b><span>10 tours</span></div></div>
+      <button class="btn" data-act="go" data-v="records" data-pid="${esc(p.id)}" style="margin-top:8px">Voir tous ses records</button></div>`;
+  }
+  const used = p && Object.values(S.games).some(g => g.players.includes(p.id));
+  return `<div class="scr">
+    <div class="top"><button class="ib" data-act="go" data-v="players" aria-label="Retour">${I.back}</button><h1 class="t">${isNew ? 'Nouveau profil' : esc(p.name)}</h1></div>
+    <form data-form="profile" style="display:flex;flex-direction:column;gap:16px">
+      <div><label class="lbl" for="pname" style="display:block">Nom</label><div class="row card" style="padding:8px">${dotH(d.color, 18)}<input class="inp" id="pname" name="n" value="${esc(d.name)}" maxlength="24" placeholder="Prénom ou surnom" autocomplete="off"></div></div>
+      <div><div class="lbl">Couleur</div><div class="swatches">${sw}</div></div>
+      <button class="btn pri" type="submit">${isNew ? 'Créer le profil' : 'Enregistrer'}</button>
+    </form>
+    ${stats}
+    ${p ? (V.confirm ? `<div class="card pad16" style="display:flex;flex-direction:column;gap:8px"><b>Supprimer ${esc(p.name)} ?</b><span class="mut sm">Ce profil n’a joué aucune partie.</span><div class="grid2"><button class="btn" data-act="noDel">Garder</button><button class="btn danger" data-act="delPlayer" data-id="${esc(p.id)}">Supprimer</button></div></div>`
+      : `<div class="grid2">${p.archived ? `<button class="btn" data-act="archiveP" data-id="${esc(p.id)}">Réafficher</button>` : `<button class="btn" data-act="archiveP" data-id="${esc(p.id)}">Masquer</button>`}${used ? '' : `<button class="btn danger" data-act="askDel">Supprimer</button>`}</div>
+      ${used && !p.archived ? '<div class="mut sm">Masquer retire le profil des choix de partie sans effacer ses statistiques.</div>' : ''}`) : ''}
+  </div>`;
+}
+
+// ===== Jeu =====
+const cur = () => S.current && S.games[S.current];
+function startGame(cfg) {
+  const prev = cur();
+  if (prev && prev.status === 'live' && !prev.events.length) { delete S.games[prev.id]; dirty.add('g-' + prev.id); }
+  const g = { id: newId(), created: Date.now(), updated: Date.now(), mode: cfg.mode, variant: cfg.variant || 'standard', players: cfg.players.slice(),
+    legsToWin: cfg.legsToWin || 1, roundLimit: cfg.roundLimit || 0, ghostOf: cfg.ghostOf || null, events: [], status: 'live' };
+  if (cfg.mode === 'x01') { g.start = cfg.start || 301; g.out = cfg.out || 'simple'; }
+  if (cfg.mode === 'free' && g.variant === 'cutthroat' && cfg.elim) g.elim = true;
+  S.games[g.id] = g; S.current = g.id;
+  if (cfg.mode === 'free') S.settings.last = { game: 'cricket', players: g.players, variant: g.variant, elim: cfg.elim !== false, legsToWin: g.legsToWin, roundLimit: g.roundLimit, out: (S.settings.last || {}).out };
+  if (cfg.mode === 'x01' && cfg.saveLast) S.settings.last = Object.assign({}, S.settings.last || {}, { game: 'x01', players: g.players, legsToWin: g.legsToWin, out: g.out });
+  redo = []; touchGame(g); touchProfile();
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  go('game');
+}
+let autoT = null;
+// Verrou de 2 s après une validation : évite le double appui et montre que la volée est notée
+let lockUntil = 0, lockEmpty = false, lockT = null;
+const LOCK_MS = 2000;
+function lockValidate(empty) {
+  lockUntil = Date.now() + LOCK_MS; lockEmpty = empty;
+  clearTimeout(lockT); lockT = setTimeout(refreshValidate, LOCK_MS + 20);
+}
+function unlockValidate() { lockUntil = 0; clearTimeout(lockT); lockT = null; }
+function validateBtn(st) {
+  const left = lockUntil - Date.now();
+  if (left > 0) return `<button class="btn vlock" data-act="validate" aria-disabled="true" style="--d:${left}ms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>${lockEmpty ? 'Vide notée' : 'Validée'}</button>`;
+  return `<button class="btn pri ${autoT ? 'count' : ''}" style="--d:${S.settings.delay}ms" data-act="validate">${st.bust ? 'Bust · suivant' : st.turn.length ? 'Valider' : 'Volée vide'}</button>`;
+}
+// remet le bouton à jour sans redessiner l'écran (un appui long en cours n'est pas interrompu)
+function refreshValidate() {
+  const b = app.querySelector('[data-act=validate]'), g = cur();
+  if (!b || !g || V.name !== 'game') return;
+  const tmp = document.createElement('div'); tmp.innerHTML = validateBtn(R(g)); b.replaceWith(tmp.firstElementChild);
+}
+function scheduleAuto() {
+  clearTimeout(autoT); autoT = null;
+  const g = cur(); if (!g || V.name !== 'game') return;
+  const st = R(g);
+  if (S.settings.autoValidate && (st.turn.length >= 3 || st.bust) && !st.legOver && !st.finished) autoT = setTimeout(() => { autoT = null; lockValidate(false); push({ t: 'e' }); }, S.settings.delay);
+}
+function changed(g, kind) {
+  const before = g.status;
+  const st = R(g);
+  g.status = st.finished ? 'done' : 'live';
+  touchGame(g, g.status !== before || kind === 'e' || kind === 'n');
+  scheduleAuto();
+  render();
+}
+function push(e) {
+  const g = cur(); if (!g) return;
+  const st = R(g);
+  if (e.t === 'd' && (st.legOver || st.finished || st.turn.length >= 3 || st.bust)) return;
+  if (e.t === 'e' && (st.legOver || st.finished)) return;
+  if (e.t === 'd') unlockValidate();
+  g.events.push(e); redo = [];
+  g.updated = Date.now();
+  const ns = R(g);
+  if (e.t === 'd') {
+    const last = ns.turn[ns.turn.length - 1];
+    if (ns.bust) { buzz([90, 60, 90]); beep(180, .3, .07); }
+    else if (ns.legOver) { buzz([30, 60, 30, 60, 80]); beep(660, .15); setTimeout(() => beep(880, .25), 160); }
+    else if (last && last.closedNow) { buzz([20, 40, 20]); beep(740, .12); }
+    else if (last && last.pts) { buzz(12); beep(600, .07); }
+    else { buzz(8); beep(e.s ? 520 : 300, .05, .04); }
+  } else if (e.t === 'e') { buzz(15); beep(420, .06, .04); }
+  changed(g, e.t);
+}
+function undo() {
+  const g = cur(); if (!g || !g.events.length) return;
+  redo.push(g.events.pop()); g.updated = Date.now(); buzz(10); changed(g, 'u');
+}
+function redoAct() {
+  const g = cur(); if (!g || !redo.length) return;
+  g.events.push(redo.pop()); g.updated = Date.now(); changed(g, 'r');
+}
+// Contre le fantôme : on rejoue une vraie partie de Cricket (règles standard) entre toi et ton record,
+// tour par tour : ton tour N, puis le tour N du fantôme. Points dès qu'un secteur est fermé d'un côté et ouvert de l'autre.
+function splitRounds(evs) {
+  const rounds = []; let curR = [];
+  for (const e of evs) { if (e.t === 'd') curR.push(e); else if (e.t === 'e') { rounds.push({ darts: curR, done: true }); curR = []; } }
+  if (curR.length) rounds.push({ darts: curR, done: false });
+  return rounds;
+}
+function ghostMatch(g) {
+  const gg = g.ghostOf && S.games[g.ghostOf];
+  if (!gg) return null;
+  const me = splitRounds(g.events), gh = splitRounds(gg.events), ev = [];
+  let played = 0;
+  for (let r = 0; r < me.length; r++) {
+    ev.push(...me[r].darts);
+    if (!me[r].done) break;
+    ev.push({ t: 'e' });
+    if (gh[r]) { ev.push(...gh[r].darts); played++; }
+    ev.push({ t: 'e' });
+  }
+  const vs = replay({ mode: 'free', variant: 'standard', players: ['toi', 'fantome'], legsToWin: 1, events: ev }, { noWin: true });
+  return { vs, marks: vs.marks[1], cm: vs.closedMarks(1), played, total: gh.length };
+}
+function keyState(st, p, i, g) {
+  const n = st.n, mine = st.marks[p][i];
+  const allC = st.marks.every(r => r[i] >= 3);
+  const v = st.variant;
+  if (n > 1 && allC) return { cls: 'dead', sub: '<span class="sub">fermé</span>', aria: 'secteur mort' };
+  if (mine >= 3) {
+    if (v === 'ten') return { cls: 'score', sub: `<span class="sub">+${SECT[i]}</span>`, aria: 'rapporte ' + SECT[i] + ' points' };
+    if ((v === 'standard' || v === 'cutthroat') && st.marks.some((r, q) => q !== p && r[i] < 3)) {
+      const val = SECT[i];
+      return { cls: 'score', sub: `<span class="sub">${v === 'standard' ? '+' + val : '+' + val + ' adv.'}</span>`, aria: v === 'standard' ? 'tu marques ' + val + ' points' : 'donne ' + val + ' points' };
+    }
+    return { cls: 'done', sub: I.check, aria: 'fermé' };
+  }
+  return { cls: '', sub: `<span class="pips">${[0, 1, 2].map(j => `<i class="${j < mine ? 'f' : ''}"></i>`).join('')}</span>`, aria: markTxt(mine) };
+}
+function vGame() {
+  const g = cur(); if (!g) { V.name = 'home'; return vHome(); }
+  if (g.mode === 'bull') return vBull(g);
+  if (g.mode === 'x01') return vX01(g);
+  const st = R(g), n = st.n, p = st.cur;
+  const gc = gameColors(g);
+  const pc = gc[p];
+  const names = g.players.map(id => P(id).name);
+  const ghost = ghostMatch(g);
+  // en-tête
+  // repère du tour de jeu, bien visible dans l'en-tête (remis à 1 à chaque nouveau leg)
+  const title = 'Tour ' + st.round + (st.limit ? ' / ' + st.limit : '');
+  const modeTxt = g.mode === 'free' ? VARL[g.variant] + (st.elimRule ? ' · élimination' : '') : g.mode === 'ten' ? 'Cricket 10 tours' : 'Cricket chrono';
+  const sub = modeTxt + (g.mode === 'free' && st.legsToWin > 1 ? ' · leg ' + (st.legIdx + 1) : '') + (g.mode !== 'free' ? ' · ' + names[0] : '') + (ghost ? ' · fantôme' : '');
+  // cartes
+  let cards = '';
+  if (g.mode === 'chrono') {
+    const rec = chronoList(g.players[0]).filter(x => x.g.id !== g.id)[0];
+    let third;
+    if (ghost) {
+      // Contre le fantôme : vrai score de Cricket, tour par tour, selon ce qui est fermé de chaque côté
+      const d = st.closedMarks(0) - ghost.cm, me = ghost.vs.scores[0], gh = ghost.vs.scores[1];
+      const lead = me > gh ? 'var(--ok)' : me < gh ? '#FF8A9B' : 'var(--ink)';
+      cards = `<div class="cards">
+        <div class="pcard on" style="--c:${gc[0]}"><div class="nm"><span class="dot" style="background:${gc[0]};width:8px;height:8px"></span><span>${esc(names[0])}</span><span class="tag" style="margin-left:auto;background:${gc[0]}">À toi</span></div>
+          <div class="sc" style="color:${lead}">${me}</div><div class="mp"><span>${st.totalDarts} fléchettes${rec ? ' · record ' + rec.v : ''}</span></div></div>
+        <div class="pcard" style="--c:#A3AAB5"><div class="nm">${I.ghost.replace('<svg ', '<svg width="14" height="14" ')}<span>Fantôme</span></div>
+          <div class="sc" style="color:var(--ink2)">${gh}</div><div class="mp"><span>${d > 0 ? d + ' marque' + (d > 1 ? 's' : '') + ' d’avance' : d < 0 ? -d + ' marque' + (d < -1 ? 's' : '') + ' de retard' : 'à égalité de marques'}</span></div></div></div>`;
+    } else third = `<div><b style="font:700 28px 'Space Grotesk',sans-serif">${st.closedMarks(0)}/21</b><div class="mut" style="font-size:12px">marques</div></div>`;
+    if (!ghost) cards = `<div class="card grid3" style="padding:10px 4px;text-align:center;gap:0;flex:none">
+      <div><b style="font:700 28px 'Space Grotesk',sans-serif">${st.totalDarts}</b><div class="mut" style="font-size:12px">fléchettes</div></div>
+      <div style="border-inline:1px solid var(--line)"><b style="font:700 28px 'Space Grotesk',sans-serif;color:var(--mut)">${rec ? rec.v : '–'}</b><div class="mut" style="font-size:12px">record</div></div>
+      ${third}</div>`;
+  } else if (g.mode === 'ten') {
+    const rec = tenList(g.players[0]).filter(x => x.g.id !== g.id)[0];
+    cards = `<div class="card grid3" style="padding:10px 4px;text-align:center;gap:0;flex:none">
+      <div><b style="font:700 28px 'Space Grotesk',sans-serif">${st.scores[0]}</b><div class="mut" style="font-size:12px">score</div></div>
+      <div style="border-inline:1px solid var(--line)"><b style="font:700 28px 'Space Grotesk',sans-serif">${tenClosed(st)}/7</b><div class="mut" style="font-size:12px">fermés · ${tenPts(st)} pts marqués</div></div>
+      <div><b style="font:700 28px 'Space Grotesk',sans-serif;color:var(--mut)">${rec ? rec.v : '–'}</b><div class="mut" style="font-size:12px">record (pts)</div></div></div>`;
+  } else {
+    cards = `<div class="cards" id="cards">${g.players.map((id, i) => {
+      const c = gc[i];
+      const sc = st.variant === 'noscore' ? st.closedMarks(i) + '/21' : st.scores[i];
+      const legs = st.legsToWin > 1 ? `<span class="legs" aria-label="${st.legWins[i]} leg(s) gagné(s)">${Array.from({ length: st.legsToWin }, (_, j) => `<i class="${j < st.legWins[i] ? 'f' : ''}"></i>`).join('')}</span>` : '';
+      const out = st.elim && st.elim[i];
+      return `<div class="pcard ${i === p ? 'on' : ''} ${out ? 'out' : ''}" style="--c:${c};${n > 2 ? 'flex:0 0 120px' : ''}" ${i === p ? 'id="pc-on"' : ''}>
+        <div class="nm"><span class="dot" style="background:${c};width:8px;height:8px"></span><span>${esc(names[i])}</span>${i === p ? '<span class="tag" style="margin-left:auto;background:' + c + '">À toi</span>' : ''}</div>
+        <div class="sc">${sc}</div><div class="mp">${out ? '<span class="outtag">Éliminé</span>' : `<span>MPR ${fr1(mpr(st, i))}</span>`}${legs}</div></div>`;
+    }).join('')}</div>`;
+  }
+  // tableau
+  let cols, head = '';
+  if (n === 1) { cols = '1fr 76px 1fr'; if (ghost) head = `<div class="br hd" style="grid-template-columns:${cols}"><div>Toi</div><div></div><div>Fantôme</div></div>`; }
+  else if (n === 2) cols = '1fr 76px 1fr';
+  else { cols = `56px repeat(${n},minmax(0,1fr))`; head = `<div class="br hd" style="grid-template-columns:${cols}"><div></div>${names.map((nm, i) => `<div style="color:${st.elim[i] ? 'var(--dim)' : gc[i]};overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;${st.elim[i] ? 'text-decoration:line-through' : ''}">${esc(nm)}</div>`).join('')}</div>`; }
+  const rows = SECT.map((s, i) => {
+    const dead = ghost ? ghost.vs.marks.every(r => r[i] >= 3) : n > 1 && st.marks.every(r => r[i] >= 3);
+    const ks = ghost ? keyState(ghost.vs, 0, i, g) : keyState(st, p, i, g);
+    const secCls = ks.cls === 'score' && !dead ? 'sec sc' : 'sec';
+    const mk = (q, ghostM) => `<div class="mk${ghostM != null ? ' gh' : ''}" style="color:${dead ? 'var(--dim)' : ghostM != null ? 'var(--mut)' : gc[q]}">${markSvg(ghostM != null ? ghostM : st.marks[q][i])}</div>`;
+    const lab = `<div class="${secCls}">${SLABEL[i]}</div>`;
+    let inner;
+    if (n === 1) inner = mk(0) + lab + (ghost ? mk(0, ghost.marks[i]) : '<div></div>');
+    else if (n === 2) inner = mk(0) + lab + mk(1);
+    else inner = lab + g.players.map((_, q) => mk(q)).join('');
+    return `<div class="br ${dead ? 'dead' : ''}" style="grid-template-columns:${cols}" aria-label="${SLABEL[i]}${dead ? (ghost ? ', fermé des deux côtés' : ', fermé par tous') : ''}">${inner}</div>`;
+  }).join('');
+  // puces de volée
+  const chips = [0, 1, 2].map(j => {
+    const d = st.turn[j];
+    if (d) return `<button class="chip" data-act="rmDart" data-k="${d.k}" aria-label="Effacer la fléchette ${j + 1} : ${esc(dartLabel(d, true))}">${esc(dartLabel(d, true))} <i>×</i></button>`;
+    return `<div class="chip e">${j + 1}${j ? 'e' : 're'} fléchette</div>`;
+  }).join('');
+  // clavier
+  const keys = SECT.map((s, i) => {
+    const ks = ghost ? keyState(ghost.vs, 0, i, g) : keyState(st, p, i, g);
+    return `<button class="k ${ks.cls}" data-key="${s}" aria-label="${SLABEL[i]}, ${ks.aria}"><span class="lv"></span><span class="n${s === 25 ? ' b' : ''}">${SLABEL[i]}</span>${ks.sub}<span class="g"></span></button>`;
+  }).join('') + `<button class="k miss" data-key="0" aria-label="Raté"><span class="lv"></span><span class="n">Raté</span><span class="g"></span></button>`;
+  // actions
+  const counting = !!autoT;
+  const actions = `<div class="acts">
+    <button class="btn" data-act="undo" ${g.events.length ? '' : 'disabled'}>${I.undo}Annuler</button>
+    ${validateBtn(st)}</div>`;
+  // fin de leg / partie
+  let ov = '';
+  if (st.legOver || st.finished) ov = overlay(g, st, ghost);
+  return `<div class="game" style="--pc:${pc}">
+    <div class="gtop"><button class="ib" data-act="leave" aria-label="Quitter la partie (elle reste sauvegardée)">${I.back}</button>
+      <div class="c"><b>${esc(title)}</b><span>${esc(sub)}</span></div>
+      <button class="ib" data-act="redo" aria-label="Rétablir" ${redo.length ? '' : 'disabled style="opacity:.3"'}>${I.redo}</button></div>
+    ${cards}
+    <div class="board">${head}${rows}</div>
+    <div class="chips">${chips}</div>
+    <div class="pad">${keys}</div>
+    ${actions}
+    <div class="hint">Appui maintenu : simple → double → triple</div>
+    ${ov}
+  </div>`;
+}
+// ===== Entraînement Bull =====
+const BULL_G = '#3DDC84', BULL_R = '#FF5A5F';
+function bullDot(d) {
+  if (!d) return '<i class="bd e" aria-hidden="true"></i>';
+  if (d.s === 25 && d.m >= 2) return '<i class="bd c" title="Centre 50"></i>';
+  if (d.s === 25) return '<i class="bd b" title="Bull 25"></i>';
+  return '<i class="bd m" title="Raté"></i>';
+}
+function vBull(g) {
+  const st = R(g), me = P(g.players[0]);
+  const rec = bullList(g.players[0]).filter(x => x.g.id !== g.id)[0];
+  const rows = [];
+  for (let r = 1; r <= 10; r++) {
+    const lg = st.log.find(t => t.round === r && t.leg === 0);
+    const live = !lg && r === st.round && !st.finished;
+    const darts = lg ? lg.darts : live ? st.turn : [];
+    const pts = darts.reduce((s, d) => s + (d.s === 25 ? 25 * Math.min(2, d.m) : 0), 0);
+    rows.push(`<div class="brow ${live ? 'on' : ''} ${!lg && !live ? 'fut' : ''}"><span class="bt">Tour ${r}</span><span class="bds">${[0, 1, 2].map(j => (lg || live) ? bullDot(darts[j]) : '<i class="bd e" aria-hidden="true"></i>').join('')}</span><span class="bp">${lg || (live && darts.length) ? pts + ' pts' : ''}</span></div>`);
+  }
+  const chips = [0, 1, 2].map(j => {
+    const d = st.turn[j];
+    if (d) { const l = d.s === 25 ? (d.m >= 2 ? 'Centre 50' : 'Bull 25') : 'Raté'; return `<button class="chip" data-act="rmDart" data-k="${d.k}" aria-label="Effacer la fléchette ${j + 1} : ${l}">${l} <i>×</i></button>`; }
+    return `<div class="chip e">${j + 1}${j ? 'e' : 're'} fléchette</div>`;
+  }).join('');
+  const counting = !!autoT;
+  return `<div class="game" style="--pc:${BULL_G}">
+    <div class="gtop"><button class="ib" data-act="leave" aria-label="Quitter la partie (elle reste sauvegardée)">${I.back}</button>
+      <div class="c"><b>Tour ${st.round} / 10</b><span>Entraînement Bull · ${esc(me.name)}</span></div>
+      <button class="ib" data-act="redo" aria-label="Rétablir" ${redo.length ? '' : 'disabled style="opacity:.3"'}>${I.redo}</button></div>
+    <div class="card grid3" style="padding:10px 4px;text-align:center;gap:0;flex:none">
+      <div><b style="font:700 28px 'Space Grotesk',sans-serif">${st.scores[0]}</b><div class="mut" style="font-size:12px">points</div></div>
+      <div style="border-inline:1px solid var(--line)"><b style="font:700 28px 'Space Grotesk',sans-serif">${bullPct(st)} %</b><div class="mut" style="font-size:12px">${st.bull.hits} touche${st.bull.hits > 1 ? 's' : ''} · ${st.bull.centers} centre${st.bull.centers > 1 ? 's' : ''}</div></div>
+      <div><b style="font:700 28px 'Space Grotesk',sans-serif;color:var(--mut)">${rec ? rec.v : '–'}</b><div class="mut" style="font-size:12px">record</div></div></div>
+    <div class="board bboard">${rows.join('')}</div>
+    <div class="chips">${chips}</div>
+    <div class="bpad">
+      <button class="bk miss" data-bull="0">Raté</button>
+      <button class="bk g" data-bull="1"><b>25</b><span>Bull</span></button>
+      <button class="bk r" data-bull="2"><b>50</b><span>Centre</span></button>
+    </div>
+    <div class="acts">
+      <button class="btn" data-act="undo" ${g.events.length ? '' : 'disabled'}>${I.undo}Annuler</button>
+      ${validateBtn(st)}</div>
+    ${st.finished ? overlay(g, st, null) : ''}
+  </div>`;
+}
+// ===== 301 =====
+function vX01(g) {
+  const st = R(g), n = st.n, p = st.cur, gc = gameColors(g), names = g.players.map(id => P(id).name);
+  const solo = n === 1, pc = gc[p];
+  const turnPts = st.bust ? 0 : st.turn.reduce((t, d) => t + d.pts, 0);
+  const sub = (g.start || 301) + ' · sortie ' + (g.out === 'double' ? 'double' : 'simple') + (st.legsToWin > 1 ? ' · leg ' + (st.legIdx + 1) : '') + (solo ? ' · ' + names[0] : '');
+  let cards;
+  if (solo) {
+    const rec = g.out !== 'double' ? x01List(g.players[0]).filter(x => x.g.id !== g.id)[0] : null;
+    cards = `<div class="card grid3" style="padding:10px 4px;text-align:center;gap:0;flex:none">
+      <div><b style="font:700 28px 'Space Grotesk',sans-serif">${st.stats[0].darts}</b><div class="mut" style="font-size:12px">fléchettes</div></div>
+      <div style="border-inline:1px solid var(--line)"><b style="font:700 28px 'Space Grotesk',sans-serif">${fr1(x01avg(st, 0))}</b><div class="mut" style="font-size:12px">moyenne / volée</div></div>
+      <div><b style="font:700 28px 'Space Grotesk',sans-serif;color:var(--mut)">${rec ? rec.v : '–'}</b><div class="mut" style="font-size:12px">${rec ? 'record · ' + rec.r + ' tours' : 'record'}</div></div></div>`;
+  } else {
+    cards = `<div class="cards">${g.players.map((id, i) => {
+      const c = gc[i];
+      const legs = st.legsToWin > 1 ? `<span class="legs" aria-label="${st.legWins[i]} leg(s) gagné(s)">${Array.from({ length: st.legsToWin }, (_, j) => `<i class="${j < st.legWins[i] ? 'f' : ''}"></i>`).join('')}</span>` : '';
+      return `<div class="pcard ${i === p ? 'on' : ''}" style="--c:${c};${n > 2 ? 'flex:0 0 120px' : ''}">
+        <div class="nm"><span class="dot" style="background:${c};width:8px;height:8px"></span><span>${esc(names[i])}</span>${i === p ? '<span class="tag" style="margin-left:auto;background:' + c + '">À toi</span>' : ''}</div>
+        <div class="sc">${i === p && !st.bust ? st.scores[i] : st.scores[i]}</div><div class="mp"><span>moy. ${fr1(x01avg(st, i))}</span>${legs}</div></div>`;
+    }).join('')}</div>`;
+  }
+  const last = st.log.filter(t => t.leg === st.legIdx).slice(-4).reverse();
+  const hist = last.map(t => `<div class="xrow"><span class="dot" style="background:${gc[t.p]};width:8px;height:8px"></span><span class="xn">${solo ? 'Tour ' + t.round : esc(names[t.p])}</span><span class="xd">${t.darts.length ? t.darts.map(d => esc(dartLabel(d))).join(' · ') : 'vide'}</span><span class="xp ${t.bust ? 'bust' : ''}">${t.bust ? 'Bust' : t.pts}</span><span class="xl">${t.left}</span></div>`).join('');
+  const panel = `<div class="board xpanel">
+    <div class="xtop"><span class="mut sm">${solo ? 'Reste à faire' : 'Reste à faire · ' + esc(names[p])}</span>
+      <div class="xbig" style="color:${st.bust ? '#FF6B6B' : 'var(--ink)'}">${st.scores[p]}</div>
+      <div class="xturn">${st.bust ? '<b style="color:#FF6B6B">Bust ! Volée annulée</b>' : st.turn.length ? 'Volée : <b>' + turnPts + '</b>' : '<span class="mut">Volée : 0</span>'}</div></div>
+    ${hist ? `<div class="xhist"><div class="xrow xh"><span></span><span class="xn">${solo ? 'Tour' : 'Joueur'}</span><span class="xd">Fléchettes</span><span class="xp">Pts</span><span class="xl">Reste</span></div>${hist}</div>` : '<div class="mut sm" style="text-align:center;padding:10px">Appui maintenu ou touche Double / Triple avant le chiffre</div>'}
+  </div>`;
+  const chips = [0, 1, 2].map(j => {
+    const d = st.turn[j];
+    if (d) return `<button class="chip ${d.bust ? 'bust' : ''}" data-act="rmDart" data-k="${d.k}" aria-label="Effacer la fléchette ${j + 1} : ${esc(dartLabel(d, true))}">${esc(dartLabel(d, true))} <i>×</i></button>`;
+    return `<div class="chip e">${j + 1}${j ? 'e' : 're'} fléchette</div>`;
+  }).join('');
+  const nums = Array.from({ length: 20 }, (_, i) => i + 1).map(s => `<button class="k xk" data-key="${s}" aria-label="${s}"><span class="lv"></span><span class="n">${s}</span><span class="g"></span></button>`).join('');
+  const mods = `<button class="k xk mod ${xmod === 2 ? 'on' : ''}" data-act="mod" data-val="2" aria-pressed="${xmod === 2}">Double</button>
+    <button class="k xk mod ${xmod === 3 ? 'on' : ''}" data-act="mod" data-val="3" aria-pressed="${xmod === 3}">Triple</button>
+    <button class="k xk" data-key="25" aria-label="Bull, appui maintenu pour le centre"><span class="lv"></span><span class="n" style="font-size:19px">Bull</span><span class="g"></span></button>
+    <button class="k xk miss" data-key="0" aria-label="Raté"><span class="lv"></span><span class="n">Raté</span><span class="g"></span></button>`;
+  return `<div class="game" style="--pc:${pc}">
+    <div class="gtop"><button class="ib" data-act="leave" aria-label="Quitter la partie (elle reste sauvegardée)">${I.back}</button>
+      <div class="c"><b>Tour ${st.round}</b><span>${esc(sub)}</span></div>
+      <button class="ib" data-act="redo" aria-label="Rétablir" ${redo.length ? '' : 'disabled style="opacity:.3"'}>${I.redo}</button></div>
+    ${cards}${panel}
+    <div class="chips">${chips}</div>
+    <div class="xpad">${nums}</div>
+    <div class="xpad4">${mods}</div>
+    <div class="acts"><button class="btn" data-act="undo" ${g.events.length ? '' : 'disabled'}>${I.undo}Annuler</button>${validateBtn(st)}</div>
+    ${st.legOver || st.finished ? overlay(g, st, null) : ''}
+  </div>`;
+}
+function overlay(g, st, ghost) {
+  const names = g.players.map(id => P(id).name);
+  const btnUndo = `<button class="btn" data-act="undo">${I.undo}Annuler le dernier lancer</button>`;
+  if (!st.finished) {
+    const w = st.legWinner;
+    return `<div class="ov"><div class="panel" role="dialog" aria-label="Fin du leg">
+      <h2>${w == null ? 'Égalité' : esc(names[w]) + ' gagne le leg ' + (st.legIdx + 1)}</h2>
+      <div class="mut">${names.map((nm, i) => esc(nm) + ' ' + st.legWins[i]).join(' · ')}${st.byLimit ? ' · limite de tours atteinte' : ''}</div>
+      <button class="btn pri" data-act="nextLeg">Leg suivant</button>${btnUndo}</div></div>`;
+  }
+  let h, sub = '';
+  if (g.mode === 'chrono') {
+    const prev = chronoList(g.players[0]).filter(x => x.g.id !== g.id)[0];
+    const rec = !prev || st.totalDarts < prev.v;
+    h = (rec ? 'Nouveau record ! ' : 'Terminé : ') + st.totalDarts + ' fléchettes';
+    if (ghost) { const me = ghost.vs.scores[0], gh = ghost.vs.scores[1]; h += ' · ' + (me > gh ? 'tu bats ton fantôme aux points' : me < gh ? 'le fantôme gagne aux points' : 'égalité aux points'); }
+    sub = (ghost ? 'Points Cricket : toi ' + ghost.vs.scores[0] + ' – fantôme ' + ghost.vs.scores[1] + ' · ' : '') + 'en ' + st.stats[0].turns + ' tours · MPR ' + fr1(mpr(st, 0)) + ' · meilleur tour ' + st.stats[0].best + ' marques · ' + (prev ? 'record précédent : ' + prev.v + ' fléchettes (' + prev.r + ' tours)' : 'premier chrono enregistré');
+  } else if (g.mode === 'x01' && g.players.length === 1) {
+    const list = g.out !== 'double' ? x01List(g.players[0]) : [];
+    const prev = list.filter(x => x.g.id !== g.id)[0];
+    const rec = g.out !== 'double' && (!prev || st.stats[0].darts < prev.v || (st.stats[0].darts === prev.v && st.stats[0].rounds < prev.r));
+    h = (rec ? 'Nouveau record ! ' : 'Terminé : ') + st.stats[0].darts + ' fléchettes';
+    sub = st.stats[0].rounds + ' tours · moyenne ' + fr1(x01avg(st, 0)) + ' par volée · meilleure volée ' + st.stats[0].best + ' pts' + (prev ? ' · record précédent : ' + prev.v + ' fléchettes (' + prev.r + ' tours)' : '');
+  } else if (g.mode === 'bull') {
+    const prev = bullList(g.players[0]).filter(x => x.g.id !== g.id)[0];
+    const rec = !prev || st.scores[0] > prev.v;
+    h = (rec ? 'Nouveau record ! ' : 'Terminé : ') + st.scores[0] + ' points';
+    sub = bullPct(st) + ' % de fléchettes dans le Bull · ' + (prev ? 'record précédent : ' + prev.v + ' pts' : 'premier score enregistré');
+  } else if (g.mode === 'ten') {
+    const prev = tenList(g.players[0]).filter(x => x.g.id !== g.id)[0];
+    const rec = !prev || st.scores[0] > prev.v;
+    h = (rec ? 'Nouveau record ! ' : 'Terminé : ') + st.scores[0] + ' points';
+    sub = tenClosed(st) + ' secteur' + (tenClosed(st) > 1 ? 's' : '') + ' fermé' + (tenClosed(st) > 1 ? 's' : '') + ' (+' + TEN_CLOSE * tenClosed(st) + ') · ' + tenPts(st) + ' pts marqués · ' + (prev ? 'record précédent : ' + prev.v : 'premier score enregistré');
+  } else {
+    h = st.winner == null ? 'Égalité' : 'Victoire de ' + esc(names[st.winner]);
+    sub = st.legsToWin > 1 ? names.map((nm, i) => esc(nm) + ' ' + st.legWins[i]).join(' · ') : '';
+  }
+  return `<div class="ov"><div class="panel" role="dialog" aria-label="Fin de partie">
+    <h2>${h}</h2>${sub ? `<div class="mut">${sub}</div>` : ''}
+    <button class="btn pri" data-act="recap">Voir le récapitulatif</button>${btnUndo}</div></div>`;
+}
+
+// ===== Récapitulatif =====
+function vRecap() {
+  const g = S.games[V.id]; if (!g) return vHome();
+  const st = R(g), names = g.players.map(id => P(id).name), gc = gameColors(g);
+  let hero, top = '';
+  if (g.mode === 'x01') {
+    const solo = g.players.length === 1, s0 = st.stats[0];
+    if (solo) {
+      const list = g.out !== 'double' ? x01List(g.players[0]) : [];
+      const rank = list.findIndex(x => x.g.id === g.id), prev = list.filter(x => x.g.id !== g.id)[0];
+      hero = `<div class="hero"><div class="trophy">${I.trophy}</div>
+        <div style="font-size:14px;font-weight:700;color:var(--acc)">${rank === 0 ? 'Nouveau record' : rank > 0 ? rank + 1 + 'e meilleure performance' : esc(modeLabel(g))}</div>
+        <div style="font:700 56px/1 'Space Grotesk',sans-serif">${s0.darts}</div>
+        <div style="font-weight:500">fléchettes pour finir ${g.start || 301}</div>
+        <div class="mut sm">${esc(names[0])}${prev ? ' · ancien record ' + prev.v + ' fléchettes (' + dateFr(prev.g.created) + ')' : ''}</div></div>
+        <div class="grid3"><div class="stat"><b>${s0.rounds}</b><span>tours</span></div><div class="stat"><b>${fr1(x01avg(st, 0))}</b><span>moyenne / volée</span></div><div class="stat"><b>${s0.best}</b><span>meilleure volée</span></div></div>`;
+      if (list.length) top = `<div><div class="lbl">Top 5 · 301 solo</div><div class="card list">${list.slice(0, 5).map((x, i) => `<div class="row" style="${x.g.id === g.id ? 'background:rgba(245,165,36,.12)' : ''}"><span class="num" style="${i === 0 ? 'color:var(--acc)' : ''}">${i + 1}</span><span class="grow">${x.v} fléchettes<small>${perfLine(x)}</small></span>${x.g.id === g.id ? '<span class="tag">Cette partie</span>' : `<span class="mut sm">${dateFr(x.g.created)}</span>`}</div>`).join('')}</div></div>`;
+    } else {
+      hero = `<div class="hero"><div class="trophy">${I.trophy}</div><div style="font-size:14px;font-weight:700;color:var(--acc)">${esc(modeLabel(g))}</div>
+        <h1>${st.winner == null ? 'Égalité' : 'Victoire de ' + esc(names[st.winner])}</h1>
+        <div class="mut sm">${dateLong(g.created)}${st.legsToWin > 1 ? ' · legs ' + st.legWins.join('–') : ''}</div></div>
+        ${rankTable(g, st, gc, names)}${evoSection(g, st, gc, names)}`;
+    }
+  } else if (g.mode === 'bull') {
+    const list = bullList(g.players[0]);
+    const rank = list.findIndex(x => x.g.id === g.id), prev = list.filter(x => x.g.id !== g.id)[0];
+    const bestT = Math.max(0, ...st.log.map(t => t.pts));
+    hero = `<div class="hero"><div class="trophy">${I.trophy}</div>
+      <div style="font-size:14px;font-weight:700;color:var(--acc)">${rank === 0 ? 'Nouveau record' : rank + 1 + 'e meilleure performance'}</div>
+      <div style="font:700 56px/1 'Space Grotesk',sans-serif">${st.scores[0]}</div>
+      <div style="font-weight:500">points au Bull en 30 fléchettes</div>
+      <div class="mut sm">${esc(names[0])}${prev ? ' · ancien record ' + prev.v + ' (' + dateFr(prev.g.created) + ')' : ''}</div></div>
+      <div class="grid3"><div class="stat"><b>${bullPct(st)} %</b><span>dans le Bull</span></div><div class="stat"><b>${st.bull.centers}</b><span>centres (50)</span></div><div class="stat"><b>${bestT}</b><span>meilleur tour</span></div></div>`;
+    top = `<div><div class="lbl">Top 5 · Entraînement Bull</div><div class="card list">${list.slice(0, 5).map((x, i) => `<div class="row" style="${x.g.id === g.id ? 'background:rgba(245,165,36,.12)' : ''}"><span class="num" style="${i === 0 ? 'color:var(--acc)' : ''}">${i + 1}</span><span class="grow">${x.v} pts <span class="mut sm">· ${x.pct} %</span></span>${x.g.id === g.id ? '<span class="tag">Cette partie</span>' : `<span class="mut sm">${dateFr(x.g.created)}</span>`}</div>`).join('')}</div></div>`;
+  } else if (g.mode === 'chrono' || g.mode === 'ten') {
+    const list = g.mode === 'chrono' ? chronoList(g.players[0]) : tenList(g.players[0]);
+    const rank = list.findIndex(x => x.g.id === g.id);
+    const v = g.mode === 'chrono' ? st.totalDarts : st.scores[0];
+    const prev = list.filter(x => x.g.id !== g.id)[0];
+    hero = `<div class="hero"><div class="trophy">${I.trophy}</div>
+      <div style="font-size:14px;font-weight:700;color:var(--acc)">${rank === 0 ? 'Nouveau record' : rank + 1 + 'e meilleure performance'}</div>
+      <div style="font:700 56px/1 'Space Grotesk',sans-serif">${v}</div>
+      <div style="font-weight:500">${g.mode === 'chrono' ? 'fléchettes pour tout fermer' : 'points en 10 tours · ' + tenClosed(st) + '/7 fermés · ' + tenPts(st) + ' pts marqués'}</div>
+      <div class="mut sm">${esc(modeLabel(g))} · ${esc(names[0])}${prev ? ' · ancien record ' + prev.v + ' (' + dateFr(prev.g.created) + ')' : ''}</div></div>
+      <div class="grid3"><div class="stat"><b>${fr1(mpr(st, 0))}</b><span>MPR</span></div><div class="stat"><b>${st.stats[0].best}</b><span>meilleur tour</span></div><div class="stat"><b>${st.stats[0].turns}</b><span>tours</span></div></div>
+      ${(() => { const gm = g.mode === 'chrono' ? ghostMatch(g) : null; if (!gm) return ''; const me = gm.vs.scores[0], gh = gm.vs.scores[1];
+        return `<div class="card pad16" style="display:flex;align-items:center;gap:12px">${I.ghost.replace('<svg ', '<svg width="28" height="28" ')}<span style="flex:1"><b style="display:block">${me > gh ? 'Tu bats ton fantôme aux points' : me < gh ? 'Ton fantôme gagne aux points' : 'Égalité aux points'}</b><span class="mut sm">Points Cricket, tour par tour</span></span><b style="font:700 22px 'Space Grotesk',sans-serif;white-space:nowrap">${me} – ${gh}</b></div>`; })()}`;
+    top = `<div><div class="lbl">Top 5 · ${esc(modeLabel(g))}</div><div class="card list">${list.slice(0, 5).map((x, i) => `<div class="row" style="${x.g.id === g.id ? 'background:rgba(245,165,36,.12)' : ''}"><span class="num" style="${i === 0 ? 'color:var(--acc)' : ''}">${i + 1}</span><span class="grow">${x.v} ${g.mode === 'chrono' ? 'fléchettes<small>' + perfLine(x) + '</small>' : 'pts <span class="mut sm">· ' + x.mk + '/7 fermés</span>'}</span>${x.g.id === g.id ? '<span class="tag">Cette partie</span>' : `<span class="mut sm">${dateFr(x.g.created)}</span>`}</div>`).join('')}</div></div>`;
+  } else {
+    hero = `<div class="hero"><div class="trophy">${I.trophy}</div><div style="font-size:14px;font-weight:700;color:var(--acc)">${esc(modeLabel(g))}</div>
+      <h1>${st.winner == null ? 'Égalité' : 'Victoire de ' + esc(names[st.winner])}</h1>
+      <div class="mut sm">${dateLong(g.created)}${st.legsToWin > 1 ? ' · legs ' + st.legWins.join('–') : ''}</div></div>
+      ${rankTable(g, st, gc, names)}${evoSection(g, st, gc, names)}`;
+  }
+  return `<div class="scr">
+    <div class="top"><span class="t"></span><button class="ib" data-act="go" data-v="home" aria-label="Fermer">${I.close}</button></div>
+    ${hero}${top}${g.players.length === 1 ? evoSection(g, st, gc, names) : ''}
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+      <button class="btn pri" data-act="again" data-id="${esc(g.id)}">${g.mode === 'free' ? 'Revanche' : 'Rejouer'}</button>
+      <div class="grid2"><button class="btn" data-act="go" data-v="${g.mode === 'free' ? 'history' : 'records'}" data-pid="${esc(g.players[0])}">${g.mode === 'free' ? 'Historique' : 'Records'}</button><button class="btn" data-act="copySum" data-id="${esc(g.id)}">Copier le résumé</button></div>
+    </div></div>`;
+}
+function rankTable(g, st, gc, names) {
+  if (g.players.length < 2 || g.status !== 'done') return '';
+  const dot = i => `<span class="dot" style="display:inline-block;width:8px;height:8px;background:${gc[i]};margin-right:6px"></span>`;
+  if (g.mode === 'x01') return `<div><div class="lbl">Classement</div><div class="card" style="padding:4px 10px;overflow-x:auto"><table class="t rank"><thead><tr><th></th><th>Joueur</th>${st.legsToWin > 1 ? '<th>Legs</th>' : ''}<th>Reste</th><th>Moy.</th><th>Meilleure</th></tr></thead><tbody>
+    ${ranking(g, st).map(({ p: i, rank }) => `<tr class="${rank === 1 ? 'top1' : ''}">${rankCell(rank)}<td>${dot(i)}${esc(names[i])}</td>${st.legsToWin > 1 ? `<td>${st.legWins[i]}</td>` : ''}<td><b>${st.scores[i]}</b></td><td>${fr1(x01avg(st, i))}</td><td>${st.stats[i].best}</td></tr>`).join('')}</tbody></table></div></div>`;
+  return `<div><div class="lbl">Classement${st.variant === 'cutthroat' ? ' · le moins de points l’emporte' : ''}</div><div class="card" style="padding:4px 10px;overflow-x:auto"><table class="t rank"><thead><tr><th></th><th>Joueur</th>${st.legsToWin > 1 ? '<th>Legs</th>' : ''}${st.variant !== 'noscore' ? '<th>Points</th>' : '<th>Marques</th>'}<th>MPR</th><th>Meilleur tour</th></tr></thead><tbody>
+    ${ranking(g, st).map(({ p: i, rank }) => `<tr class="${rank === 1 ? 'top1' : ''}">${rankCell(rank)}<td>${dot(i)}${esc(names[i])}${st.elim && st.elim[i] ? ' <span class="outtag">Éliminé</span>' : ''}</td>${st.legsToWin > 1 ? `<td>${st.legWins[i]}</td>` : ''}<td><b>${st.variant !== 'noscore' ? st.scores[i] : st.closedMarks(i) + '/21'}</b></td><td>${fr1(mpr(st, i))}</td><td>${st.stats[i].best}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+// ===== Évolution de la partie : une courbe par joueur, volée après volée =====
+let CHARTS = {};
+function evoMetrics(g, st) {
+  if (g.mode === 'x01') return [['sc', 'Reste à faire']];
+  if (g.mode === 'bull') return [['sc', 'Points']];
+  if (g.mode === 'ten') return [['sc', 'Score'], ['cm', 'Marques fermées']];
+  if (g.mode === 'chrono' || st.variant === 'noscore') return [['cm', 'Marques fermées']];
+  return [['cm', 'Marques fermées'], ['sc', 'Points']];
+}
+function evoSection(g, st, gc, names) {
+  const metrics = evoMetrics(g, st);
+  const legs = [...new Set(st.log.map(t => t.leg))];
+  if (!legs.length || !st.log[0].sc) return '';
+  const metric = metrics.some(m => m[0] === V.metric) ? V.metric : metrics[0][0];
+  const leg = legs.includes(V.leg) ? V.leg : legs[legs.length - 1];
+  const log = st.log.filter(t => t.leg === leg);
+  const n = st.n, start = g.mode === 'x01' ? (g.start || 301) : 0;
+  const val = (t, i) => metric === 'cm' ? t.cm[i] : t.sc[i];
+  const series = Array.from({ length: n }, () => [[0, metric === 'cm' ? 0 : start]]);
+  const rounds = [];
+  log.forEach((t, k) => { if (!k || t.round !== log[k - 1].round) rounds.push([k, t.round]); for (let i = 0; i < n; i++) series[i].push([k + 1, val(t, i)]); });
+  const max = metric === 'cm' ? 21 : g.mode === 'x01' ? start : Math.max(10, ...series.flat().map(p => p[1]));
+  const id = 'evo' + Object.keys(CHARTS).length;
+  const label = metrics.find(m => m[0] === metric)[1];
+  CHARTS[id] = { series, colors: gc, T: log.length, rounds, max, label };
+  const order = g.players.length > 1 && g.status === 'done' ? ranking(g, st).map(x => x.p) : g.players.map((_, i) => i);
+  const last = i => series[i][series[i].length - 1][1];
+  return `<div><div class="lbl" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span>Évolution de la partie</span><button class="btn ghost" data-act="evoReplay" style="width:auto;min-height:36px;font-size:13px;padding:0 4px;color:var(--acc)">Rejouer</button></div>
+    <div class="card" style="padding:12px 12px 10px">
+      ${metrics.length > 1 || legs.length > 1 ? `<div class="pills" style="margin-bottom:8px">${metrics.length > 1 ? metrics.map(([k, l]) => `<button class="pill ${k === metric ? 'on' : ''}" data-act="evoMetric" data-val="${k}" aria-pressed="${k === metric}">${l}</button>`).join('') : ''}${legs.length > 1 ? legs.map(l => `<button class="pill ${l === leg ? 'on' : ''}" data-act="evoLeg" data-val="${l}" aria-pressed="${l === leg}">Leg ${l + 1}</button>`).join('') : ''}</div>` : ''}
+      <div class="evo" data-chart="${id}" role="img" aria-label="${esc(label)} au fil des volées"></div>
+      <div class="evoleg">${order.map(i => `<span><i style="background:${gc[i]}"></i>${esc(names[i])} <b>${last(i)}${metric === 'cm' ? '/21' : ''}</b></span>`).join('')}</div>
+      <div class="mut" style="font-size:12px;margin-top:4px">${esc(label)} après chaque volée · repères = début de chaque tour</div>
+    </div></div>`;
+}
+function niceTicks(max) {
+  const raw = max / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || raw;
+  const out = []; for (let v = 0; v <= max + 1e-9; v += step) out.push(Math.round(v)); return out;
+}
+function drawCharts() {
+  app.querySelectorAll('[data-chart]').forEach(box => {
+    const d = CHARTS[box.dataset.chart]; if (!d) return;
+    const W = Math.max(260, box.clientWidth || 320), H = 200, L = 32, Rt = 10, Tp = 10, B = 24;
+    const X = x => L + x / Math.max(1, d.T) * (W - L - Rt), Y = v => Tp + (1 - v / d.max) * (H - Tp - B);
+    const ticks = d.max === 21 ? [0, 7, 14, 21] : niceTicks(d.max);
+    const every = Math.max(1, Math.ceil(d.rounds.length / 7));
+    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+    ticks.forEach(v => { s += `<line x1="${L}" x2="${W - Rt}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2A2F36"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#A3AAB5">${v}</text>`; });
+    d.rounds.forEach(([x, r], k) => { s += `<line x1="${X(x)}" x2="${X(x)}" y1="${Tp}" y2="${H - B}" stroke="#22262C"/>`; if (k % every === 0) s += `<text x="${X(x)}" y="${H - 7}" text-anchor="middle" font-size="11" fill="#A3AAB5">T${r}</text>`; });
+    d.series.forEach((pts, i) => {
+      s += `<polyline class="evoline" pathLength="1" points="${pts.map(([x, v]) => X(x).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${d.colors[i]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" style="animation-delay:${i * 0.12}s"/>`;
+      const [lx, lv] = pts[pts.length - 1];
+      s += `<circle class="evodot" cx="${X(lx)}" cy="${Y(lv)}" r="4" fill="${d.colors[i]}" style="animation-delay:${1.6 + i * 0.12}s"/>`;
+    });
+    box.innerHTML = s + '</svg>';
+  });
+}
+window.addEventListener('resize', () => { if (Object.keys(CHARTS).length) drawCharts(); });
+
+// Classement de fin de partie : vainqueur, puis legs gagnés, puis le critère du jeu
+// (Standard : plus de points ; Cut-throat : moins de points ; Sans points : plus de marques ; 301 : plus petit reste),
+// puis les marques fermées (ou la moyenne au 301). Ex-aequo = même rang.
+function ranking(g, st) {
+  const key = i => {
+    let main, sec;
+    if (g.mode === 'x01') { main = -st.scores[i]; sec = Math.round(x01avg(st, i) * 10); }
+    else if (st.variant === 'cutthroat') { main = -st.scores[i]; sec = st.closedMarks(i); }
+    else if (st.variant === 'noscore') { main = st.closedMarks(i); sec = 0; }
+    else { main = st.scores[i]; sec = st.closedMarks(i); }
+    return [st.winner === i ? 1 : 0, st.legWins[i] || 0, main, sec];
+  };
+  const order = [...Array(st.n).keys()].sort((a, b) => { const A = key(a), B = key(b); for (let j = 0; j < 4; j++) if (A[j] !== B[j]) return B[j] - A[j]; return a - b; });
+  const out = [];
+  order.forEach((p, k) => out.push({ p, rank: k && key(p).join() === key(order[k - 1]).join() ? out[k - 1].rank : k + 1 }));
+  return out;
+}
+const rankLabel = r => r === 1 ? '1er' : r + 'e';
+const rankCell = r => `<td class="rk rk${Math.min(r, 4)}">${rankLabel(r)}</td>`;
+function summary(g) {
+  const st = R(g), names = g.players.map(id => P(id).name);
+  let s = modeLabel(g) + ' · ' + dateLong(g.created) + '\n' + result(g) + '\n';
+  const list = g.players.length > 1 && g.status === 'done' ? ranking(g, st) : g.players.map((_, i) => ({ p: i, rank: 0 }));
+  list.forEach(({ p: i, rank }) => {
+    s += (rank ? rankLabel(rank) + ' ' : '') + names[i] + ' : ' + (g.mode === 'x01' ? 'reste ' + st.scores[i] + ', moyenne ' + fr1(x01avg(st, i)) + ', meilleure volée ' + st.stats[i].best + '\n'
+      : (st.variant !== 'noscore' && g.mode === 'free' ? st.scores[i] + ' pts, ' : '') + 'MPR ' + fr1(mpr(st, i)) + ', meilleur tour ' + st.stats[i].best + ' marques\n');
+  });
+  return s;
+}
+
+// ===== Tournoi perso =====
+function vTourney() {
+  const ps = S.players.filter(p => !p.archived);
+  if (!ps.length) return `<div class="scr"><div class="top"><button class="ib" data-act="go" data-v="home" aria-label="Retour">${I.back}</button><h1 class="t">Tournoi perso</h1></div>
+    <div class="card empty">Crée d’abord un joueur.</div><form class="row" data-form="addP" style="padding:0"><input class="inp" name="n" placeholder="Ton prénom" maxlength="24" aria-label="Nom du joueur"><button class="btn pri" type="submit" style="width:auto;min-height:48px">Créer</button></form></div>`;
+  if (!V.pid || !ps.some(p => p.id === V.pid)) V.pid = (S.settings.last && S.settings.last.players[0] && ps.some(p => p.id === S.settings.last.players[0])) ? S.settings.last.players[0] : ps[0].id;
+  const pid = V.pid, me = P(pid), st = pstats(pid);
+  const ch = chronoList(pid), te = tenList(pid);
+  const wk = weekly(pid);
+  const pts = wk.map((v, i) => v == null ? null : [i, v]).filter(Boolean);
+  let spark = '<div class="mut sm" style="padding:16px 0">Joue quelques parties pour voir ta courbe.</div>';
+  if (pts.length) {
+    const max = Math.max(3, ...pts.map(x => x[1])), X = i => 8 + i * (304 / 7), Y = v => 54 - v / max * 46;
+    spark = `<svg class="spark" viewBox="0 0 320 60" preserveAspectRatio="none" role="img" aria-label="MPR moyen par semaine sur 8 semaines">
+      <line x1="0" y1="58" x2="320" y2="58" stroke="#2A2F36"/>
+      ${pts.length > 1 ? `<polyline points="${pts.map(([i, v]) => X(i) + ',' + Y(v)).join(' ')}" fill="none" stroke="#F5A524" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` : ''}
+      ${pts.map(([i, v]) => `<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="#F5A524"/>`).join('')}</svg>`;
+  }
+  const lastW = wk[7], prevW = wk.slice(0, 7).filter(v => v != null).pop();
+  const delta = lastW != null && prevW != null ? lastW - prevW : null;
+  const opps = ps.filter(p => p.id !== pid);
+  const chal = (act, ico, bg, t, s, dis) => `<button class="chal" data-act="${act}" ${dis ? 'disabled' : ''}><span class="ico" style="background:${bg}">${ico}</span><span style="flex:1"><b style="display:block;font-weight:600">${t}</b><span class="mut sm">${s}</span></span>${I.chev}</button>`;
+  return `<div class="scr">
+    <div class="top"><button class="ib" data-act="go" data-v="home" aria-label="Retour">${I.back}</button><h1 class="t">Tournoi perso</h1>
+      <button class="pill" data-act="go" data-v="records" data-pid="${esc(pid)}">Records</button></div>
+    <div class="pills">${ps.map(p => `<button class="pill ${p.id === pid ? 'on' : ''}" data-act="pickP" data-id="${esc(p.id)}" aria-pressed="${p.id === pid}">${esc(p.name)}</button>`).join('')}</div>
+    <div class="card pad16">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="mut sm">MPR moyen · 8 semaines</span>${delta != null ? `<span class="sm" style="font-weight:600;color:${delta >= 0 ? 'var(--ok)' : '#FF8A9B'}">${delta >= 0 ? '+' : ''}${fr1(delta)} vs semaine préc.</span>` : ''}</div>
+      <div style="font:700 34px 'Space Grotesk',sans-serif;margin:2px 0 4px">${st.avg ? fr1(st.avg) : '–'}</div>${spark}</div>
+    <div style="display:flex;flex-direction:column;gap:8px"><div class="lbl" style="margin:0">Choisis un défi</div>
+      ${chal('chrono', I.clock, 'rgba(245,165,36,.14)', 'Cricket chrono', ch[0] ? 'Record : ' + ch[0].v + ' fléchettes · ' + ch[0].r + ' tours · ' + dateFr(ch[0].g.created) : 'Ferme les 7 secteurs en un minimum de fléchettes')}
+      ${(() => { const xl = x01List(pid); return chal('x01', I.x01, 'rgba(178,140,255,.16)', '301 solo', xl[0] ? 'Record : ' + xl[0].v + ' fléchettes · ' + xl[0].r + ' tours · moy. ' + fr1(xl[0].a) + ' · meilleure volée ' + x01Best(pid).vb + ' pts · ' + dateFr(xl[0].g.created) : 'Descends de 301 à 0 pile en un minimum de fléchettes'); })()}
+      ${chal('ten', I.bars, 'rgba(76,194,255,.14)', 'Cricket 10 tours', te[0] ? 'Record : ' + te[0].v + ' pts · ' + te[0].mk + '/7 fermés' : '100 pts par secteur fermé + les points marqués, en 30 fléchettes')}
+      ${(() => { const bl = bullList(pid); return chal('bull', I.bull, 'rgba(255,90,95,.14)', 'Entraînement Bull', bl[0] ? 'Record : ' + bl[0].v + ' pts · ' + bl[0].pct + ' % dans le Bull' : '30 fléchettes sur le Bull : 25 ou 50 points par touche'); })()}
+      ${chal('ghost', I.ghost, 'rgba(163,170,181,.14)', 'Contre ton fantôme', ch[0] ? 'Rejoue ton record de ' + ch[0].v + ' fléchettes, tour par tour' : 'Fais d’abord un Cricket chrono', !ch[0])}
+      ${chal('duel', I.duel, 'rgba(61,220,132,.14)', 'Face-à-face', opps.length ? opps.slice(0, 2).map(o => { const [a, b] = h2h(pid, o.id); return esc(me.name) + ' ' + a + ' – ' + b + ' ' + esc(o.name); }).join(' · ') : 'Ajoute un 2e joueur', !opps.length)}
+    </div>
+    ${V.duel ? `<div class="card list"><div class="row mut sm" style="min-height:40px">Contre qui ?</div>${opps.map(o => { const [a, b] = h2h(pid, o.id); return `<button class="row" data-act="duelGo" data-id="${esc(o.id)}"><span class="grow" style="font-weight:600">${esc(o.name)}<small>Bilan ${a} – ${b}</small></span>${I.chev}</button>`; }).join('')}</div>` : ''}
+    <div><div class="lbl">Paliers</div><div class="badges">${badges(pid).map(([b, l, ok]) => `<div class="badge ${ok ? 'on' : ''}" aria-label="${esc(b + ' ' + l)}${ok ? ', débloqué' : ', à débloquer'}"><b>${esc(b)}</b>${esc(l)}</div>`).join('')}</div></div>
+  </div>`;
+}
+function vRecords() {
+  const pid = V.pid || (S.players[0] && S.players[0].id); if (!pid) return vTourney();
+  const me = P(pid), st = pstats(pid), ch = chronoList(pid), te = tenList(pid);
+  const lst = (arr, unit) => arr.length ? `<div class="card list">${arr.slice(0, 10).map((x, i) => `<button class="row" data-act="go" data-v="detail" data-id="${esc(x.g.id)}"><span class="num" style="${i === 0 ? 'color:var(--acc)' : ''}">${i + 1}</span><span class="grow">${x.v} ${unit}${perfLine(x) ? '<small>' + perfLine(x) + '</small>' : ''}</span><span class="mut sm">${dateFr(x.g.created)}</span></button>`).join('')}</div>` : '<div class="card empty">Pas encore de partie</div>';
+  const opps = S.players.filter(p => p.id !== pid);
+  const duels = opps.map(o => [o, h2h(pid, o.id)]).filter(([, r]) => r[0] + r[1] > 0);
+  return `<div class="scr">
+    <div class="top"><button class="ib" data-act="go" data-v="tourney" data-pid="${esc(pid)}" aria-label="Retour">${I.back}</button><h1 class="t">Records de ${esc(me.name)}</h1></div>
+    <div class="grid3"><div class="stat"><b>${st.bestMpr ? fr1(st.bestMpr) : '–'}</b><span>meilleur MPR</span></div><div class="stat"><b>${st.bestTurn || '–'}</b><span>meilleur tour</span></div><div class="stat"><b>${st.bestStreak || '–'}</b><span>victoires d’affilée</span></div></div>
+    <div class="grid3"><div class="stat"><b>${st.t7}</b><span>tours à 7+</span></div><div class="stat"><b>${st.t9}</b><span>tours à 9</span></div><div class="stat"><b>${st.played ? Math.round(st.wins / st.played * 100) + ' %' : '–'}</b><span>victoires</span></div></div>
+    <div><div class="lbl">Top 10 · Cricket chrono (fléchettes et tours)</div>${lst(ch, 'fléchettes')}</div>
+    ${(() => { const xb = x01Best(pid); return xb.n ? `<div><div class="lbl">301 solo · toutes parties</div><div class="grid3"><div class="stat"><b>${fr1(xb.a)}</b><span>meilleure moyenne / volée</span></div><div class="stat"><b>${xb.vb}</b><span>meilleure volée</span></div><div class="stat"><b>${xb.n}</b><span>parties</span></div></div></div>` : ''; })()}
+    <div><div class="lbl">Top 10 · 301 solo (fléchettes et tours)</div>${lst(x01List(pid), 'fléchettes')}</div>
+    <div><div class="lbl">Top 10 · Cricket 10 tours (points)</div>${lst(te, 'pts')}</div>
+    <div><div class="lbl">Top 10 · Entraînement Bull (points)</div>${lst(bullList(pid), 'pts')}</div>
+    ${duels.length ? `<div><div class="lbl">Face-à-face</div><div class="card list">${duels.map(([o, r]) => `<div class="row"><span class="grow">contre ${esc(o.name)}</span><b style="font-family:'Space Grotesk',sans-serif">${r[0]} – ${r[1]}</b></div>`).join('')}</div></div>` : ''}
+  </div>`;
+}
+
+// ===== Historique =====
+function vHistory() {
+  const gs = Object.values(S.games).filter(g => g.events.length).sort((a, b) => b.created - a.created);
+  return `<div class="scr">
+    <div class="top"><button class="ib" data-act="go" data-v="home" aria-label="Retour">${I.back}</button><h1 class="t">Historique</h1></div>
+    ${gs.length ? `<div class="card list">${gs.slice(0, 200).map(g => `<button class="row" data-act="go" data-v="detail" data-id="${esc(g.id)}"><span class="grow"><b style="font-weight:600">${esc(result(g))}</b><small>${esc(modeLabel(g))} · ${esc(g.players.map(id => P(id).name).join(', '))}</small></span><span class="mut sm" style="white-space:nowrap">${dateFr(g.created)}</span>${I.chev}</button>`).join('')}</div>` : '<div class="card empty">Aucune partie pour l’instant</div>'}
+  </div>`;
+}
+function vDetail() {
+  const g = S.games[V.id]; if (!g) return vHistory();
+  const st = R(g), names = g.players.map(id => P(id).name), n = st.n, gc = gameColors(g);
+  const turns = st.log.slice().reverse();
+  const board = g.mode === 'x01' ? `<div class="card" style="padding:4px 10px;overflow-x:auto"><table class="t"><thead><tr><th>Joueur</th><th>Reste</th><th>Moyenne</th><th>Meilleure</th><th>Fléch.</th></tr></thead><tbody>
+    ${g.players.map((_, q) => `<tr><td><span class="dot" style="display:inline-block;width:8px;height:8px;background:${gc[q]};margin-right:6px"></span>${esc(names[q])}</td><td><b>${st.scores[q]}</b></td><td>${fr1(x01avg(st, q))}</td><td>${st.stats[q].best}</td><td>${st.stats[q].darts}</td></tr>`).join('')}</tbody></table></div>` : g.mode === 'bull' ? `<div class="grid3"><div class="stat"><b>${st.scores[0]}</b><span>points</span></div><div class="stat"><b>${bullPct(st)} %</b><span>dans le Bull</span></div><div class="stat"><b>${st.bull.centers}</b><span>centres (50)</span></div></div>` : `<div class="card" style="padding:4px 10px;overflow-x:auto"><table class="t"><thead><tr><th></th>${names.map((nm, i) => `<th style="color:${gc[i]}">${esc(nm)}</th>`).join('')}</tr></thead><tbody>
+    ${SECT.map((s, i) => `<tr><td style="font-family:'Space Grotesk',sans-serif;font-weight:600">${SLABEL[i]}</td>${g.players.map((_, q) => `<td><span style="display:inline-flex;width:22px;height:22px;vertical-align:middle;color:${gc[q]}">${markSvg(st.marks[q][i])}</span></td>`).join('')}</tr>`).join('')}
+    ${g.mode === 'free' && st.variant !== 'noscore' ? `<tr><td>Points</td>${st.scores.map(x => `<td><b>${x}</b></td>`).join('')}</tr>` : ''}
+    <tr><td>MPR</td>${g.players.map((_, q) => `<td>${fr1(mpr(st, q))}</td>`).join('')}</tr></tbody></table></div>`;
+  return `<div class="scr">
+    <div class="top"><button class="ib" data-act="go" data-v="history" aria-label="Retour">${I.back}</button><div class="t"><h2>${esc(result(g))}</h2><div class="mut sm">${esc(modeLabel(g))} · ${dateLong(g.created)}</div></div></div>
+    ${g.status === 'live' ? `<button class="btn pri" data-act="resumeId" data-id="${esc(g.id)}">Reprendre cette partie</button>` : ''}
+    ${rankTable(g, st, gc, names)}
+    ${evoSection(g, st, gc, names)}
+    <div><div class="lbl">${g.mode === 'bull' ? 'Résultat' : 'Tableau'}${st.legs.length > 1 || (st.legIdx > 0) ? ' du dernier leg' : ''}</div>${board}</div>
+    <div><div class="lbl">Volées (${turns.length})</div><div class="card list">${turns.slice(0, 120).map(t => `<div class="row" style="min-height:48px"><span class="dot" style="background:${gc[t.p]};width:8px;height:8px"></span><span class="grow">${esc(names[t.p])} <span class="mut sm">· ${st.legs.length > 1 ? 'leg ' + (t.leg + 1) + ', ' : ''}tour ${t.round}</span><small>${t.darts.length ? t.darts.map(d => esc(dartLabel(d))).join(' · ') : 'Volée vide'}</small></span><span class="sm" style="white-space:nowrap">${g.mode === 'x01' ? (t.bust ? '<b style="color:#FF6B6B">Bust</b>' : t.pts + ' pts') + ' · reste ' + t.left : t.marks + ' marque' + (t.marks > 1 ? 's' : '') + (t.pts ? ' · +' + t.pts : '')}</span></div>`).join('') || '<div class="empty">Aucune volée</div>'}</div></div>
+    ${V.confirm ? `<div class="card pad16" style="display:flex;flex-direction:column;gap:8px"><b>Supprimer définitivement cette partie ?</b><span class="mut sm">Ses scores sortiront aussi des records.</span><div class="grid2"><button class="btn" data-act="noDel">Garder</button><button class="btn danger" data-act="delGame" data-id="${esc(g.id)}">Supprimer</button></div></div>`
+    : `<button class="btn ghost" data-act="askDel" style="color:#FF8A9B">Supprimer cette partie</button>`}
+  </div>`;
+}
+
+// ===== Réglages =====
+function vSettings() {
+  const sw = (k, label, sub) => `<div class="row"><span class="grow">${label}${sub ? `<small>${sub}</small>` : ''}</span><button class="sw" role="switch" aria-checked="${!!S.settings[k]}" aria-label="${label}" data-act="set" data-k="${k}"></button></div>`;
+  return `<div class="scr">
+    <div class="top"><button class="ib" data-act="go" data-v="home" aria-label="Retour">${I.back}</button><h1 class="t">Réglages</h1></div>
+    <div class="card list">${sw('autoValidate', 'Validation auto', 'Passe au joueur suivant après 3 fléchettes')}
+      <div class="row" style="flex-wrap:wrap"><span class="grow">Délai avant validation</span><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr));width:100%">${[[1000, '1 s'], [1500, '1,5 s'], [2500, '2,5 s']].map(([v, l]) => `<button class="${S.settings.delay === v ? 'on' : ''}" data-act="delay" data-val="${v}">${l}</button>`).join('')}</div></div>
+      ${sw('vibrate', 'Vibrations')}${sw('sound', 'Sons')}${sw('wake', 'Garder l’écran allumé', 'Pendant une partie')}</div>
+    <div><div class="lbl">Sauvegarde</div><div class="card pad16" style="display:flex;flex-direction:column;gap:10px">
+      <div class="sm" id="sync"></div>
+      <button class="btn" data-act="export">Exporter mes données</button>
+      ${V.exp ? `<textarea class="inp" readonly aria-label="Données exportées">${esc(JSON.stringify(S))}</textarea><button class="btn ghost" data-act="copyExp">Copier le texte</button>` : ''}
+      <label class="btn" style="cursor:pointer">Importer un fichier de sauvegarde<input type="file" accept=".json,application/json" data-imp style="display:none"></label>
+      <details><summary class="sm mut" style="cursor:pointer;min-height:32px">Ou coller le texte d’une sauvegarde</summary><textarea class="inp" id="impTxt" aria-label="Texte de sauvegarde" style="margin-top:8px"></textarea><button class="btn" data-act="impTxt" style="margin-top:8px">Importer ce texte</button></details>
+    </div></div>
+    <div class="mut sm" style="text-align:center">Version ${esc(appVersion())}</div>
+    <div class="mut sm">Une touche = une fléchette en simple. Garde le doigt appuyé : la jauge passe à double puis triple (double maxi pour le Bull). Touche une puce de volée pour l’effacer.</div>
+  </div>`;
+}
+function importData(txt) {
+  let d; try { d = JSON.parse(txt); } catch (e) { toast('Fichier illisible'); return; }
+  if (!d || d.v !== 1 || typeof d.games !== 'object' || !Array.isArray(d.players)) { toast('Ce n’est pas une sauvegarde de l’appli'); return; }
+  const ids = new Set(S.players.map(p => p.id));
+  d.players.forEach(p => { if (p && p.id && !ids.has(p.id)) S.players.push({ id: String(p.id), name: String(p.name || 'Joueur').slice(0, 24), color: COLORS.includes(p.color) ? p.color : null, archived: !!p.archived }); });
+  fixPlayers();
+  let k = 0;
+  Object.values(d.games).forEach(g => {
+    fixGame(g);
+    if (!g || !g.id || !Array.isArray(g.events) || !Array.isArray(g.players)) return;
+    const l = S.games[g.id];
+    if (!l || (g.updated || 0) > (l.updated || 0)) { S.games[g.id] = g; dirty.add('g-' + g.id); k++; }
+  });
+  touchProfile(); toast(k + ' partie' + (k > 1 ? 's' : '') + ' importée' + (k > 1 ? 's' : '')); render();
+}
+
+// ===== Actions =====
+const VIEWS = { players: vPlayers, profile: vProfile, home: vHome, config: vConfig, game: vGame, recap: vRecap, tourney: vTourney, records: vRecords, history: vHistory, detail: vDetail, settings: vSettings };
+const ACT = {
+  go: d => go(d.v, Object.assign({}, d.id ? { id: d.id } : {}, d.pid ? { pid: d.pid } : {})),
+  resume: () => { redo = []; V = { name: 'game' }; scheduleAuto(); render(); },
+  resumeId: d => { S.current = d.id; touchProfile(); redo = []; V = { name: 'game' }; scheduleAuto(); render(); },
+  replay: () => { const l = S.settings.last; startGame(l.game === 'x01' ? { mode: 'x01', start: 301, out: l.out, players: l.players, legsToWin: l.legsToWin, saveLast: true } : { mode: 'free', players: l.players, variant: l.variant, elim: l.elim !== false, legsToWin: l.legsToWin, roundLimit: l.roundLimit }); },
+  adding: () => { V.cfg.adding = true; render(); const i = app.querySelector('[data-form=addP] input'); if (i) i.focus(); },
+  toggleP: d => { const c = V.cfg, k = c.sel.indexOf(d.id); if (k >= 0) c.sel.splice(k, 1); else if (c.sel.length < 8) c.sel.push(d.id); else toast('8 joueurs maximum'); render(); },
+  upP: d => { const c = V.cfg, k = c.sel.indexOf(d.id); if (k > 0) { c.sel.splice(k, 1); c.sel.splice(k - 1, 0, d.id); } render(); },
+  delPlayer: d => {
+    if (Object.values(S.games).some(g => g.players.includes(d.id))) return;
+    S.players = S.players.filter(x => x.id !== d.id); touchProfile(); toast('Profil supprimé'); go('players');
+  },
+  archiveP: d => { const p = S.players.find(x => x.id === d.id); if (!p) return; p.archived = !p.archived; touchProfile(); toast(p.archived ? 'Profil masqué, statistiques conservées' : 'Profil réaffiché'); render(); },
+  pickColor: d => { const i = document.getElementById('pname'); if (i) V.draft.name = i.value; V.draft.color = d.c; render(); },
+  shuffle: () => { const a = V.cfg.sel; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } render(); },
+  cfg: d => { V.cfg[d.k] = d.k === 'legsToWin' ? +d.val : d.val; render(); },
+  limit: () => { V.cfg.roundLimit = V.cfg.roundLimit ? 0 : 20; render(); },
+  elimSw: () => { V.cfg.elim = !V.cfg.elim; render(); },
+  evoMetric: d => { V.metric = d.val; render(); },
+  evoLeg: d => { V.leg = +d.val; render(); },
+  evoReplay: () => drawCharts(),
+  set: d => { S.settings[d.k] = !S.settings[d.k]; touchProfile(); render(); },
+  delay: d => { S.settings.delay = +d.val; touchProfile(); render(); },
+  launch: () => { const c = V.cfg; if (!c.sel.length) return; startGame(c.game === 'x01' ? { mode: 'x01', start: 301, out: c.out, players: c.sel, legsToWin: c.legsToWin, saveLast: true } : { mode: 'free', players: c.sel, variant: c.variant, elim: c.elim, legsToWin: c.legsToWin, roundLimit: c.roundLimit }); },
+  validate: () => { const g = cur(); if (!g || Date.now() < lockUntil) return; const st = R(g); if (st.legOver || st.finished) return; clearTimeout(autoT); autoT = null; lockValidate(st.turn.length === 0); push({ t: 'e' }); },
+  undo: () => { clearTimeout(autoT); autoT = null; unlockValidate(); xmod = 1; undo(); },
+  redo: () => { clearTimeout(autoT); autoT = null; redoAct(); },
+  rmDart: d => { const g = cur(); if (!g) return; const k = +d.k; if (k >= 0 && k < g.events.length && g.events[k].t === 'd') { g.events.splice(k, 1); redo = []; g.updated = Date.now(); clearTimeout(autoT); autoT = null; buzz(10); changed(g, 'x'); } },
+  nextLeg: () => push({ t: 'n' }),
+  leave: () => { clearTimeout(autoT); autoT = null; const g = cur(); if (g && !g.events.length) { delete S.games[g.id]; dirty.add('g-' + g.id); S.current = null; touchProfile(); } go('home'); },
+  recap: () => { const g = cur(); if (!g) return; S.current = null; touchProfile(); flush(); go('recap', { id: g.id }); },
+  again: d => { const g = S.games[d.id]; if (!g) return; startGame({ mode: g.mode, players: g.players, variant: g.variant, elim: !!g.elim, legsToWin: g.legsToWin, roundLimit: g.roundLimit, start: g.start, out: g.out, saveLast: g.mode === 'x01' && g.players.length > 1, ghostOf: g.ghostOf && chronoList(g.players[0])[0] ? chronoList(g.players[0])[0].g.id : null }); },
+  copySum: d => { const g = S.games[d.id]; if (!g) return; try { navigator.clipboard.writeText(summary(g)).then(() => toast('Résumé copié'), () => toast('Copie impossible ici')); } catch (e) { toast('Copie impossible ici'); } },
+  pickP: d => { V.pid = d.id; V.duel = false; render(); },
+  chrono: () => startGame({ mode: 'chrono', players: [V.pid] }),
+  ten: () => startGame({ mode: 'ten', players: [V.pid] }),
+  bull: () => startGame({ mode: 'bull', players: [V.pid] }),
+  x01: () => startGame({ mode: 'x01', start: 301, out: 'simple', players: [V.pid] }),
+  mod: d => { const v = +d.val; xmod = xmod === v ? 1 : v; buzz(10); document.querySelectorAll('[data-act=mod]').forEach(b => { const on = +b.dataset.val === xmod; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); },
+  ghost: () => { const b = chronoList(V.pid)[0]; if (b) startGame({ mode: 'chrono', players: [V.pid], ghostOf: b.g.id }); },
+  duel: () => { V.duel = !V.duel; render(); },
+  duelGo: d => go('config', { cfg: cfgInit({ sel: [V.pid, d.id], legsToWin: 2, variant: 'standard' }) }),
+  askDel: () => { V.confirm = true; render(); },
+  noDel: () => { V.confirm = false; render(); },
+  delGame: d => { delete S.games[d.id]; if (!S.deleted.includes(d.id)) S.deleted.push(d.id); dirty.add('g-' + d.id); if (S.current === d.id) S.current = null; touchProfile(); toast('Partie supprimée'); go('history'); },
+  export: async () => {
+    const data = JSON.stringify(S);
+    if (NATIVE) { try { window.AndroidApp.saveFile('cricket-sauvegarde-' + new Date().toISOString().slice(0, 10) + '.json', data); return; } catch (e) {} }
+    try {
+      const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+      if (dl) { await dl.save({ filename: 'cricket-sauvegarde-' + new Date().toISOString().slice(0, 10) + '.json', data }); toast('Sauvegarde exportée'); return; }
+    } catch (e) {}
+    if (INSTALL) {
+      try { const u = URL.createObjectURL(new Blob([data], { type: 'application/json' })); const l = document.createElement('a'); l.href = u; l.download = 'cricket-sauvegarde-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Sauvegarde exportée'); return; } catch (e) {}
+    }
+    V.exp = true; render();
+  },
+  install: async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch (e) {} installEvt = null; render(); },
+  copyExp: () => { try { navigator.clipboard.writeText(JSON.stringify(S)).then(() => toast('Copié'), () => toast('Sélectionne le texte et copie-le')); } catch (e) { toast('Sélectionne le texte et copie-le'); } },
+  impTxt: () => { const t = document.getElementById('impTxt'); if (t && t.value.trim()) importData(t.value.trim()); }
+};
+app.addEventListener('click', ev => {
+  const k = ev.target.closest('[data-key]');
+  if (k) { if (ev.detail === 0) { const s = +k.dataset.key; const m = s === 0 ? 1 : Math.min(s === 25 ? 2 : 3, xmod); xmod = 1; push({ t: 'd', s, m }); } return; }
+  const bk = ev.target.closest('[data-bull]');
+  if (bk) { const m = +bk.dataset.bull; push(m ? { t: 'd', s: 25, m } : { t: 'd', s: 0, m: 1 }); return; }
+  const el = ev.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const f = ACT[el.dataset.act]; if (f) f(el.dataset, el);
+});
+app.addEventListener('submit', ev => {
+  const f = ev.target.closest('[data-form]'); if (!f) return;
+  ev.preventDefault();
+  const name = (f.querySelector('input[name=n]').value || '').trim().slice(0, 24);
+  if (!name) return;
+  if (f.dataset.form === 'addP') {
+    const p = { id: newId(), name, color: nextColor() }; S.players.push(p);
+    if (V.name === 'config' && V.cfg && V.cfg.sel.length < 8) V.cfg.sel.push(p.id);
+    if (V.name === 'config') V.cfg.adding = false;
+    if (V.name === 'tourney') V.pid = p.id;
+    touchProfile(); render();
+  } else if (f.dataset.form === 'profile') {
+    const col = V.draft.color;
+    if (V.id === 'new') { S.players.push({ id: newId(), name, color: col }); toast('Profil créé'); }
+    else { const p = S.players.find(x => x.id === V.id); if (p) { p.name = name; p.color = col; } toast('Profil enregistré'); }
+    touchProfile(); go('players');
+  }
+});
+app.addEventListener('change', ev => {
+  const inp = ev.target.closest('[data-imp]'); if (!inp || !inp.files[0]) return;
+  const r = new FileReader(); r.onload = () => importData(String(r.result)); r.readAsText(inp.files[0]);
+});
+
+// ===== Clavier : appui court = simple, appui maintenu = double / triple =====
+let press = null;
+let xmod = 1; // touche Double / Triple du 301 : s'applique à la fléchette suivante
+function clearHold() { if (press) { clearInterval(press.iv); press = null; } }
+app.addEventListener('pointerdown', ev => {
+  const k = ev.target.closest('[data-key]'); if (!k) return;
+  if (ev.button !== undefined && ev.button > 0) return;
+  ev.preventDefault();
+  clearHold();
+  const s = +k.dataset.key;
+  press = { el: k, s, max: s === 25 ? 2 : s === 0 ? 1 : 3, t0: performance.now(), lvl: 1, id: ev.pointerId };
+  try { k.setPointerCapture(ev.pointerId); } catch (e) {}
+  k.classList.add('down');
+  if (press.max > 1) press.iv = setInterval(() => {
+    if (!press) return;
+    const el = performance.now() - press.t0;
+    const lvl = Math.min(press.max, el >= T_TRIPLE ? 3 : el >= T_DOUBLE ? 2 : 1);
+    press.el.style.setProperty('--g', Math.min(1, el / (press.max === 3 ? T_TRIPLE : T_DOUBLE)));
+    if (lvl !== press.lvl) { press.lvl = lvl; buzz(18); const lv = press.el.querySelector('.lv'); if (lv) lv.textContent = lvl === 2 ? 'DOUBLE' : 'TRIPLE'; }
+  }, 30);
+});
+app.addEventListener('pointerup', ev => {
+  if (!press || ev.pointerId !== press.id) return;
+  const { s, lvl, max } = press; clearInterval(press.iv); press = null;
+  const m = s === 0 ? 1 : Math.min(max, Math.max(lvl, xmod)); xmod = 1;
+  push({ t: 'd', s, m });
+});
+app.addEventListener('pointercancel', () => { if (press) { press.el.classList.remove('down'); press.el.style.removeProperty('--g'); const lv = press.el.querySelector('.lv'); if (lv) lv.textContent = ''; clearHold(); } });
+app.addEventListener('contextmenu', ev => { if (ev.target.closest('[data-key]')) ev.preventDefault(); });
+
+// ===== Retour Android et messages natifs =====
+const BACK = { game: () => ACT.leave(), recap: () => go('home'), profile: () => go('players'), detail: () => go('history'), records: () => go('tourney', { pid: V.pid }) };
+window.__back = () => { if (V.name === 'home') return false; (BACK[V.name] || (() => go('home')))(); return true; };
+window.__toast = msg => toast(String(msg));
+
+// ===== Démarrage =====
+if (S.current && S.games[S.current] && S.games[S.current].status === 'live' && S.games[S.current].events.length) { V = { name: 'game' }; }
+scheduleAuto();
+render();
+initSync();
+}
+</script>
+</body>
+</html>
